@@ -70,33 +70,33 @@ Responda em JSON com a seguinte estrutura:
 
 Responda com raw JSON apenas.`
 
-    const llmRes = await fetch('https://apps.abacus.ai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.ABACUSAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-5.4-mini',
-        messages: [{ role: 'user', content: prompt }],
-        response_format: { type: 'json_object' },
-        max_tokens: 2000,
-      }),
-    })
+  const llmRes = await fetch('https://routellm.abacus.ai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${process.env.ABACUSAI_API_KEY}`,
+  },
+    body: JSON.stringify({
+      model: 'route-llm',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 2000,
+  }),
+})
 
-    if (!llmRes.ok) {
-      throw new Error(`LLM API error: ${llmRes.status}`)
-    }
+if (!llmRes.ok) {
+  const detail = await llmRes.text().catch(() => '')
+  throw new Error(`LLM API error: ${llmRes.status} ${detail.slice(0, 200)}`)
+}
 
     const llmData = await llmRes.json()
     const content = llmData?.choices?.[0]?.message?.content ?? '{}'
     let analysis: any = {}
-    try {
-      analysis = JSON.parse(content)
+      try {
+    const clean = content.replace(/^```(?:json)?\s*|\s*```$/g, '').trim()
+      analysis = JSON.parse(clean)
     } catch {
-      analysis = {}
-    }
-
+    analysis = {}
+}
     const score = analysis?.totalScore ?? Math.floor(Math.random() * 60 + 20)
 
     await prisma.leadAnalysis.create({
