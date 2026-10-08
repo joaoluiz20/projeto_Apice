@@ -1,0 +1,27 @@
+# Dependências
+node_modules/
+
+# Arquivos gerados pelo Next.js
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Configurações locais de deploy
+.vercel/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db

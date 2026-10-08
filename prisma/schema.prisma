@@ -1,0 +1,153 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Lead {
+  id             Int       @id @default(autoincrement())
+  name           String
+  category       String?
+  city           String?
+  state          String?
+  neighborhood   String?
+  address        String?
+  phone          String?
+  whatsapp       String?
+  website        String?
+  instagram      String?
+  facebook       String?
+  googleBusiness String?
+  email          String?
+  description    String?
+  rating         Float?
+  reviewCount    Int?
+  score          Int       @default(0)
+  status         String    @default("pending")
+  source         String?
+  collectedAt    DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+
+  analyses       LeadAnalysis[]
+  content        LeadContent[]
+  notes          LeadNote[]
+  events         LeadEvent[]
+}
+
+model LeadAnalysis {
+  id                Int      @id @default(autoincrement())
+  leadId            Int
+  hasWebsite        Boolean  @default(false)
+  websiteWorking    Boolean  @default(false)
+  websiteHttps      Boolean  @default(false)
+  websiteResponsive Boolean  @default(false)
+  websiteHasCta     Boolean  @default(false)
+  websiteHasWhatsapp Boolean @default(false)
+  websiteHasForms   Boolean  @default(false)
+  websiteSeoScore   Int      @default(0)
+  websiteSpeedScore Int      @default(0)
+  googleRating      Float?
+  googleReviewCount Int?
+  googleHasPhotos   Boolean  @default(false)
+  hasInstagram      Boolean  @default(false)
+  hasFacebook       Boolean  @default(false)
+  runsAds           Boolean  @default(false)
+  problems          Json?
+  opportunities     Json?
+  scoreBreakdown    Json?
+  analyzedAt        DateTime @default(now())
+
+  lead              Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model LeadContent {
+  id                  Int      @id @default(autoincrement())
+  leadId              Int
+  recommendation      String?
+  servicesRecommended Json?
+  proposal            String?
+  messageShort        String?
+  messageFull         String?
+  prototypeHtml       String?
+  generatedAt         DateTime @default(now())
+
+  lead                Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model LeadNote {
+  id        Int      @id @default(autoincrement())
+  leadId    Int
+  note      String
+  createdAt DateTime @default(now())
+
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model LeadEvent {
+  id          Int      @id @default(autoincrement())
+  leadId      Int
+  eventType   String
+  description String?
+  createdAt   DateTime @default(now())
+
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model Setting {
+  key       String   @id
+  value     String?
+  updatedAt DateTime @default(now()) @updatedAt
+}

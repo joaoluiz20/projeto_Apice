@@ -1,0 +1,104 @@
+export const dynamic = 'force-dynamic'
+
+import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@/auth'
+import { prisma } from '@/lib/db'
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await auth()
+  if (!session?.user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+
+  const { id } = await params
+  const leadId = parseInt(id, 10)
+  if (isNaN(leadId)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
+
+  try {
+    const lead = await prisma.lead.findUnique({
+      where: { id: leadId },
+      include: {
+        content: { take: 1, orderBy: { generatedAt: 'desc' } },
+        analyses: { take: 1, orderBy: { analyzedAt: 'desc' } },
+      },
+    })
+    if (!lead) return NextResponse.json({ error: 'Lead não encontrado' }, { status: 404 })
+
+    const content = lead.content?.[0]
+    const analysis = lead.analyses?.[0]
+    const opportunities = (analysis?.opportunities as string[] ?? []).slice(0, 3)
+    const services = (content?.servicesRecommended as any[] ?? []).slice(0, 3)
+
+    const baseUrl = process.env.NEXTAUTH_URL ?? 'http://localhost:3000'
+    const leadUrl = `${baseUrl}/leads/${leadId}`
+
+    const message = `🎯 *PROJETO APICE — Novo Lead*
+━━━━━━━━━━━━━━━━━━━━
+🏢 *${lead.name}*
+📍 ${lead.city ?? ''}/${lead.state ?? ''}
+🔖 ${lead.category ?? 'N/A'}
+⭐ Score: ${lead.score}/100
+
+📊 *Oportunidades identificadas:*
+${opportunities.map((o: any) => `• ${o}`).join('\n')}
+
+💡 *Serviços recomendados:*
+${services.map((s: any) => `• ${s?.service ?? s}`).join('\n')}
+
+🔗 Ver relatório completo:
+${leadUrl}
+
+✅ Aprovar | ❌ Rejeitar`
+
+    // Try webhook first
+    const webhookUrl = await prisma.setting.findUnique({ where: { key: 'whatsapp_webhook_url' } })
+    const webhookToken = await prisma.setting.findUnique({ where: { key: 'whatsapp_webhook_token' } })
+    const destNumber = await prisma.setting.findUnique({ where: { key: 'whatsapp_dest_number' } })
+
+    let notifyMethod = 'wa_link'
+    let waLink = ''
+
+    if (webhookUrl?.value) {
+      try {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+        if (webhookToken?.value) headers['Authorization'] = `Bearer ${webhookToken.value}`
+
+        const res = await fetch(webhookUrl.value, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            phone: destNumber?.value ?? '',
+            message,
+            leadId,
+            leadUrl,
+          }),
+          signal: AbortSignal.timeout(10000),
+        })
+        if (res.ok) {
+          notifyMethod = 'webhook'
+        }
+      } catch {
+        // Fallback to wa.me link
+      }
+    }
+
+    // Generate wa.me link as fallback
+    const phone = (destNumber?.value ?? '').replace(/\D/g, '')
+    waLink = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+
+    await prisma.lead.update({ where: { id: leadId }, data: { status: 'notified' } })
+    await prisma.leadEvent.create({
+      data: {
+        leadId,
+        eventType: 'notified',
+        description: `Notificação enviada via ${notifyMethod}`,
+      },
+    })
+
+    return NextResponse.json({ success: true, method: notifyMethod, waLink, message })
+  } catch (error: any) {
+    console.error('Notify error:', error)
+    return NextResponse.json({ error: 'Erro ao notificar' }, { status: 500 })
+  }
+}

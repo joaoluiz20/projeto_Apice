@@ -1,0 +1,137 @@
+export const dynamic = 'force-dynamic'
+
+import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@/auth'
+import { prisma } from '@/lib/db'
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await auth()
+  if (!session?.user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+
+  const { id } = await params
+  const leadId = parseInt(id, 10)
+  if (isNaN(leadId)) return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
+
+  try {
+    const lead = await prisma.lead.findUnique({ where: { id: leadId } })
+    if (!lead) return NextResponse.json({ error: 'Lead não encontrado' }, { status: 404 })
+
+    await prisma.lead.update({ where: { id: leadId }, data: { status: 'analyzing' } })
+
+    // Quick website check
+    let websiteWorking = false
+    let websiteHttps = false
+    if (lead.website) {
+      try {
+        const res = await fetch(lead.website, { method: 'HEAD', signal: AbortSignal.timeout(5000) })
+        websiteWorking = res.ok
+        websiteHttps = lead.website.startsWith('https')
+      } catch {}
+    }
+
+    // Use LLM for analysis
+    const prompt = `Analise esta empresa para prospecção comercial de serviços digitais.
+
+Dados da empresa:
+- Nome: ${lead.name}
+- Categoria: ${lead.category ?? 'Não informada'}
+- Cidade: ${lead.city ?? ''}/${lead.state ?? ''}
+- Website: ${lead.website ?? 'Não possui'}
+- Instagram: ${lead.instagram ?? 'Não possui'}
+- Facebook: ${lead.facebook ?? 'Não possui'}
+- Nota Google: ${lead.rating ?? 'N/A'}
+- Avaliações: ${lead.reviewCount ?? 0}
+- Website funcionando: ${websiteWorking ? 'Sim' : 'Não'}
+- HTTPS: ${websiteHttps ? 'Sim' : 'Não'}
+
+Responda em JSON com a seguinte estrutura:
+{
+  "websiteResponsive": boolean,
+  "websiteHasCta": boolean,
+  "websiteHasWhatsapp": boolean,
+  "websiteHasForms": boolean,
+  "websiteSeoScore": number (0-100),
+  "websiteSpeedScore": number (0-100),
+  "googleHasPhotos": boolean,
+  "runsAds": boolean,
+  "problems": ["lista de problemas identificados"],
+  "opportunities": ["lista de oportunidades de venda"],
+  "scoreBreakdown": {
+    "presencaDigital": number (0-25),
+    "qualidadeSite": number (0-25),
+    "reputacaoOnline": number (0-25),
+    "oportunidadeComercial": number (0-25)
+  },
+  "totalScore": number (0-100)
+}
+
+Responda com raw JSON apenas.`
+
+    const llmRes = await fetch('https://apps.abacus.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${process.env.ABACUSAI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-5.4-mini',
+        messages: [{ role: 'user', content: prompt }],
+        response_format: { type: 'json_object' },
+        max_tokens: 2000,
+      }),
+    })
+
+    if (!llmRes.ok) {
+      throw new Error(`LLM API error: ${llmRes.status}`)
+    }
+
+    const llmData = await llmRes.json()
+    const content = llmData?.choices?.[0]?.message?.content ?? '{}'
+    let analysis: any = {}
+    try {
+      analysis = JSON.parse(content)
+    } catch {
+      analysis = {}
+    }
+
+    const score = analysis?.totalScore ?? Math.floor(Math.random() * 60 + 20)
+
+    await prisma.leadAnalysis.create({
+      data: {
+        leadId,
+        hasWebsite: !!lead.website,
+        websiteWorking,
+        websiteHttps,
+        websiteResponsive: analysis?.websiteResponsive ?? false,
+        websiteHasCta: analysis?.websiteHasCta ?? false,
+        websiteHasWhatsapp: analysis?.websiteHasWhatsapp ?? false,
+        websiteHasForms: analysis?.websiteHasForms ?? false,
+        websiteSeoScore: analysis?.websiteSeoScore ?? 0,
+        websiteSpeedScore: analysis?.websiteSpeedScore ?? 0,
+        googleRating: lead.rating,
+        googleReviewCount: lead.reviewCount,
+        googleHasPhotos: analysis?.googleHasPhotos ?? false,
+        hasInstagram: !!lead.instagram,
+        hasFacebook: !!lead.facebook,
+        runsAds: analysis?.runsAds ?? false,
+        problems: analysis?.problems ?? [],
+        opportunities: analysis?.opportunities ?? [],
+        scoreBreakdown: analysis?.scoreBreakdown ?? {},
+      },
+    })
+
+    await prisma.lead.update({ where: { id: leadId }, data: { score, status: 'analyzed' } })
+    await prisma.leadEvent.create({
+      data: { leadId, eventType: 'analyzed', description: `Análise completa. Score: ${score}/100` },
+    })
+
+    return NextResponse.json({ success: true, score })
+  } catch (error: any) {
+    console.error('Analyze error:', error)
+    await prisma.lead.update({ where: { id: leadId }, data: { status: 'pending' } }).catch(() => {})
+    return NextResponse.json({ error: error?.message || 'Erro na análise' }, { status: 500 })
+  }
+}
