@@ -277,6 +277,11 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           {generating ? `Gerando... ${genProgress}%` : 'Gerar Conteúdo IA'}
         </button>
         <button
+          onClick={() => window.open(`/api/leads/${leadId}/report`, '_blank')}
+          className="px-4 py-2 border rounded-lg text-sm font-medium hover:opacity-90">
+            Relatório PDF
+        </button>
+        <button
           onClick={() => handleAction('approve')}
           disabled={actionLoading === 'approve'}
           className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
