@@ -1,0 +1,534 @@
+{
+  "brand": "Bastidores",
+  "footerLabel": "Diagnóstico NO Detalhe Studio Car",
+  "cover": {
+    "kicker": "Bastidores",
+    "title": "diagnóstico de presente",
+    "subtitle": "RAIO-X do seu negócio, versão essencial",
+    "business": "NO Detalhe Studio Car",
+    "intro": "Um olhar de fora sobre como a NO Detalhe é encontrada, escolhida e lembrada em Sorocaba.",
+    "groups": [
+      {
+        "label": "O que olhamos",
+        "text": "Quatro buscas no Google, a ficha do Google, as 21 avaliações, 200 posts do Instagram, a Biblioteca de Anúncios e 60+ concorrentes."
+      },
+      {
+        "label": "Como ler",
+        "text": "Comece pelo retrato da página 2. Depois vá direto aos pontos. A última página mostra a ordem que a gente seguiria."
+      },
+      {
+        "label": "Data",
+        "text": "Levantamento feito em 19 de outubro de 2026. Internet muda rápido: alguns números podem ter mexido desde então."
+      }
+    ],
+    "credit": "Feito por",
+    "site": "somosbastidoresmkt.com.br",
+    "slogan": "Enquanto você toca o negócio, a gente resolve o resto."
+  },
+  "sections": [
+    {
+      "number": "01",
+      "title": "Retrato de hoje",
+      "subtitle": "um atendimento que os clientes elogiam e pouca gente nova encontra",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A NO Detalhe tem o que muito negócio maior não tem: dois donos conhecidos pelo nome, 21 avaliações 5 estrelas e um diferencial técnico raro na cidade, o credenciamento em restauro de couro pela RDC Brasil. Nas buscas que testamos, a NO Detalhe só aparece quando a pessoa digita o nome do bairro."
+        },
+        {
+          "type": "metrics",
+          "items": [
+            {
+              "value": "5,0",
+              "label": "nota no Google",
+              "source": "21 de 21 avaliações com 5 estrelas"
+            },
+            {
+              "value": "605",
+              "label": "posts no Instagram",
+              "source": "legendas que ensinam"
+            },
+            {
+              "value": "Fora",
+              "label": "dos 20 primeiros",
+              "source": "em 'restauro de couro'"
+            },
+            {
+              "value": "Não",
+              "label": "tem anúncios",
+              "source": "Biblioteca de Anúncios"
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "Caminho do cliente hoje"
+        },
+        {
+          "type": "table",
+          "table": {
+            "headers": [
+              "Encontra",
+              "Confia",
+              "Conversa e volta"
+            ],
+            "rows": [
+              [
+                "Por indicação de quem já é cliente e pelo Instagram. Pela busca no Google, quase só quem já conhece o nome.",
+                "A conversa com a Anna faz esse trabalho. As avaliações ajudam, mas parecem antigas pra quem olha hoje.",
+                "Tudo no WhatsApp, com hora marcada. Cliente que gosta volta e vira amigo."
+              ]
+            ]
+          }
+        },
+        {
+          "type": "highlight",
+          "text": "Resumo em uma frase: quem chega até a NO Detalhe fica. O próximo passo é fazer mais gente chegar, mostrando no Google e nas imagens o capricho que hoje só o cliente conhece."
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "title": "Seu mercado em Sorocaba",
+      "subtitle": "carro de sobra, e cada vez mais velho",
+      "blocks": [
+        {
+          "type": "metrics",
+          "items": [
+            {
+              "value": "762 mil",
+              "label": "habitantes em Sorocaba",
+              "source": "IBGE, 2025"
+            },
+            {
+              "value": "346 mil",
+              "label": "carros e picapes na cidade",
+              "source": "Senatran, jan/2026"
+            },
+            {
+              "value": "+3,3%",
+              "label": "crescimento da frota em um ano",
+              "source": "Senatran"
+            },
+            {
+              "value": "74,6%",
+              "label": "dos carros têm mais de 10 anos",
+              "source": "Detran-SP, 2026"
+            },
+            {
+              "value": "R$ 81 mil",
+              "label": "PIB por pessoa em Sorocaba",
+              "source": "IBGE, 2023"
+            },
+            {
+              "value": "60+",
+              "label": "estéticas automotivas no Google Maps",
+              "source": "buscas em Sorocaba"
+            },
+            {
+              "value": "18,5 mi",
+              "label": "carros usados vendidos em 2025",
+              "source": "Fenauto"
+            },
+            {
+              "value": "+75,5%",
+              "label": "de carros elétricos em um ano",
+              "source": "Detran-SP, mar/2026"
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "Quem disputa o mesmo cliente"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Estúdios de detalhe como NKAR, Bella, M Garage e Zelf: mesmo serviço, e são eles que aparecem primeiro no Google.",
+            "Especialistas em limpeza de estofado, como a B.Sanches, com 142 avaliações: dominam a busca por higienização.",
+            "Tapeçarias automotivas, como J.A (308 avaliações) e Re9: ocupam toda a busca por restauro de couro."
+          ]
+        },
+        {
+          "type": "highlight",
+          "text": "O que isso quer dizer: três em cada quatro carros da região têm mais de 10 anos. Carro que o dono não vai trocar pede higienização, farol, banco de couro recuperado e pintura revitalizada, o centro do trabalho da NO Detalhe."
+        },
+        {
+          "type": "sources",
+          "text": "Fontes: IBGE Cidades; Senatran via Jornal Cruzeiro do Sul (mar/2026); Detran-SP via TVS+ (set/2026); Fenauto 2025; buscas no Google em 19/10/2026."
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "title": "Pra onde esse mercado vai",
+      "subtitle": "o que muda nos próximos 3 a 5 anos e onde a NO Detalhe já está",
+      "blocks": [
+        {
+          "type": "label",
+          "text": "1. Quem não troca de carro, cuida dele"
+        },
+        {
+          "type": "paragraph",
+          "text": "Com a frota envelhecendo e usados batendo recorde de venda, cresce o dono que quer deixar o carro atual como novo. Higienização, farol, couro e pintura revitalizada são o pacote desse cliente."
+        },
+        {
+          "type": "label",
+          "text": "2. Couro é serviço de especialista"
+        },
+        {
+          "type": "paragraph",
+          "text": "Quando o banco racha ou desbota, o dono hoje acha tapeçaria, que troca a peça. Restauro com técnica credenciada recupera o original e custa menos que a troca. Pouca gente na cidade comunica isso."
+        },
+        {
+          "type": "label",
+          "text": "3. Híbrido e elétrico pedem quem saiba cuidar"
+        },
+        {
+          "type": "paragraph",
+          "text": "A frota elétrica de Sorocaba cresceu 75,5% em um ano. É um cliente que paga bem e ainda procura quem entenda do carro dele."
+        },
+        {
+          "type": "label",
+          "text": "4. A busca está mudando de lugar"
+        },
+        {
+          "type": "paragraph",
+          "text": "Cada vez mais gente pergunta para assistentes de IA e lê as respostas que o próprio Google monta. Negócio sem site e sem avaliação nova fica fora dessas respostas."
+        },
+        {
+          "type": "highlight",
+          "text": "Como a NO Detalhe pode chegar antes:\n1. Couro como carro-chefe, com página no site e serviço cadastrado no Google.\n2. Pacote pronto pra vender: higienização, farol e pintura revitalizada.\n3. Cuidado de híbridos e elétricos explicado num vídeo.\n4. Frotas escolares e executivas, com contrato de manutenção."
+        },
+        {
+          "type": "sources",
+          "text": "Fontes: Detran-SP via TVS+ e Cruzeiro do Sul; ABVE via Canal VE; Fenauto 2025; posts da NO Detalhe no Instagram."
+        }
+      ]
+    },
+    {
+      "number": "04",
+      "title": "Seus concorrentes",
+      "subtitle": "quem aparece quando alguém procura o que a NO Detalhe faz",
+      "blocks": [
+        {
+          "type": "table",
+          "table": {
+            "headers": [
+              "Empresa",
+              "Onde aparece",
+              "Avaliações",
+              "Site",
+              "O que faz bem"
+            ],
+            "widths": [
+              1.1,
+              1.5,
+              0.9,
+              0.6,
+              2.2
+            ],
+            "rows": [
+              [
+                "B.Sanches",
+                "1º em higienização interna",
+                "142, nota 5,0",
+                "Não visto",
+                "Nome da ficha diz o serviço: limpeza em estofados"
+              ],
+              [
+                "NKAR",
+                "2º em higienização interna",
+                "83, nota 5,0",
+                "Sim",
+                "Serviço cadastrado e destacado pelo Google"
+              ],
+              [
+                "Re9 (tapeçaria)",
+                "1º em restauro de couro",
+                "35, nota 5,0",
+                "Sim",
+                "Instagram aparece no topo da busca"
+              ],
+              [
+                "J.A (tapeçaria)",
+                "2º em restauro de couro",
+                "308, nota 4,9",
+                "Não visto",
+                "Volume de avaliações, 15 anos de mercado"
+              ],
+              [
+                "Bella",
+                "4º em higienização interna",
+                "268, nota 5,0",
+                "Não",
+                "Vídeos com o dono, antes e depois"
+              ],
+              [
+                "NO Detalhe",
+                "Fora dos 20 nas duas buscas",
+                "21, todas 5 estrelas",
+                "Não",
+                "Couro credenciado RDC, donos presentes, frotas"
+              ]
+            ]
+          }
+        },
+        {
+          "type": "images",
+          "items": [
+            {
+              "url": "https://example.com/capturas/higienizacao.png",
+              "caption": "Higienização interna de carro Sorocaba, 19/10/2026: o Google destaca o serviço que a NKAR cadastrou."
+            },
+            {
+              "url": "https://example.com/capturas/restauro.png",
+              "caption": "Restauro de couro automotivo Sorocaba: só tapeçarias. Nenhuma estética credenciada aparece."
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "O que a NO Detalhe tem e eles não têm"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Todas as avaliações com 5 estrelas e respondidas",
+            "Os donos atendendo e explicando cada serviço",
+            "Restauro de couro com credenciamento RDC Brasil",
+            "Experiência com frota e com híbrido"
+          ]
+        },
+        {
+          "type": "label",
+          "text": "O que eles têm e a NO Detalhe ainda não tem"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Serviços cadastrados na ficha do Google",
+            "Avaliações novas chegando todo mês",
+            "Site próprio aparecendo na busca",
+            "Antes e depois em destaque no perfil"
+          ]
+        }
+      ]
+    },
+    {
+      "number": "05",
+      "title": "Ponto 1: sua ficha no Google",
+      "subtitle": "a nota é perfeita; falta o Google saber o que vocês fazem",
+      "blocks": [
+        {
+          "type": "table",
+          "table": {
+            "headers": [
+              "Busca no Google em Sorocaba",
+              "Onde a NO Detalhe aparece"
+            ],
+            "widths": [
+              2,
+              1
+            ],
+            "rows": [
+              [
+                "higienização interna de carro sorocaba",
+                "Fora dos 20 primeiros"
+              ],
+              [
+                "restauro de couro automotivo sorocaba",
+                "Fora da lista"
+              ],
+              [
+                "estética automotiva sorocaba",
+                "Fora dos 20 primeiros"
+              ],
+              [
+                "estética automotiva além ponte sorocaba",
+                "4º, no próprio bairro"
+              ]
+            ]
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "Por que importa: 74% das pessoas só confiam em avaliações dos últimos 3 meses (BrightLocal, 2026). A nota já está no máximo: o que falta é frequência."
+        },
+        {
+          "type": "label",
+          "text": "Como resolver"
+        },
+        {
+          "type": "numbered",
+          "items": [
+            "Pedir avaliação em toda entrega, com o link direto e uma foto do carro pronto. Começar pelos clientes fiéis.",
+            "Cadastrar cada serviço na aba Serviços: higienização interna, restauro de couro, polimento, proteção de pintura.",
+            "Escrever restauro de couro na descrição da ficha e incluir o credenciamento RDC Brasil.",
+            "Subir fotos novas toda semana, as mesmas do Instagram.",
+            "Colocar o site no botão Site assim que ele estiver no ar."
+          ]
+        },
+        {
+          "type": "sources",
+          "text": "Fonte: BrightLocal Local Consumer Review Survey 2026. Buscas feitas em Sorocaba em 19/10/2026; a posição pode variar conforme o lugar e o aparelho de quem busca."
+        }
+      ]
+    },
+    {
+      "number": "06",
+      "title": "Ponto 2: anunciar no Google",
+      "subtitle": "duas buscas sem dono, uma delas feita sob medida pra NO Detalhe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Nas buscas higienização interna de carro sorocaba e restauro de couro automotivo sorocaba, ninguém paga para aparecer no topo. Quem busca restauro de couro tem um banco rachado e quer resolver. Um anúncio nessa busca chega antes de todo mundo com a resposta que ninguém está dando."
+        },
+        {
+          "type": "highlight",
+          "text": "Um jeito simples de começar: uma campanha só de restauro de couro e uma de higienização, num raio de uns 15 km do Além Ponte, com orçamento de teste por 30 dias. Medir conversas e agendamentos, não só cliques."
+        },
+        {
+          "type": "numbered",
+          "items": [
+            "Arrumar a ficha primeiro (Ponto 1). O anúncio mostra a nota e o endereço da ficha.",
+            "Criar a conta do Google Ads com o mesmo e-mail da ficha e ligar as duas.",
+            "Montar grupos por serviço: restauro de couro automotivo, banco de couro rachado, higienização interna de carro.",
+            "Consultar o Planejador de Palavras-chave filtrando Sorocaba, pra ver o custo real do clique antes de definir a verba."
+          ]
+        },
+        {
+          "type": "sources",
+          "text": "Fonte: LocaliQ / WordStream, Search Advertising Benchmarks 2026, categoria automotivo. Buscas feitas em Sorocaba em 19/10/2026."
+        }
+      ]
+    },
+    {
+      "number": "07",
+      "title": "Ponto 3: Instagram e anúncios",
+      "subtitle": "o texto já vende; agora é a imagem mostrar o resultado",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "As legendas de 2025 e 2026 são das melhores que vimos em Sorocaba. O que ainda não acompanha esse texto é a imagem: os melhores antes e depois estão nos destaques de 2020 a 2023, e quem abre o perfil vê primeiro vídeos de processo."
+        },
+        {
+          "type": "numbered",
+          "items": [
+            "Trocar a foto do perfil pela logo nova, com fundo preto, e usar a mesma nos destaques.",
+            "Montar um padrão de gravação: o mesmo ângulo antes e depois, a mesma luz, o carro inteiro no fim.",
+            "Abrir cada vídeo pelo resultado e depois mostrar o processo.",
+            "Fixar no topo do perfil três posts: antes e depois de couro, higienização e a história da Anna e do Anderson."
+          ]
+        },
+        {
+          "type": "sources",
+          "text": "Fontes: Biblioteca de Anúncios da Meta, consulta em 19/10/2026; legendas e destaques lidos no perfil."
+        }
+      ]
+    },
+    {
+      "number": "08",
+      "title": "Ponto 4: atendimento e automação",
+      "subtitle": "o que dá para modernizar sem perder o jeito de casa",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "O atendimento é o ponto mais elogiado. A NO Detalhe trabalha com hora marcada, faz café da manhã com clientes e responde todas as avaliações. O que não aparece é um caminho organizado para o cliente voltar."
+        },
+        {
+          "type": "label",
+          "text": "No WhatsApp, depois do serviço"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Catálogo do WhatsApp Business com cada serviço e uma foto de antes e depois",
+            "Respostas rápidas para as perguntas que mais chegam",
+            "Na entrega: foto do carro pronto e link para avaliar no Google"
+          ]
+        },
+        {
+          "type": "label",
+          "text": "Depois do serviço"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Lembrete de volta: 120 dias para cera, 6 meses para revisão da proteção, 1 ano para higienização e couro",
+            "Indicação com retorno: quem indica ganha um serviço pequeno"
+          ]
+        },
+        {
+          "type": "sources",
+          "text": "Fontes: Opinion Box, pesquisa WhatsApp 2025; Oldroyd, McElheran e Elkington, Harvard Business Review (2011)."
+        }
+      ]
+    },
+    {
+      "number": "09",
+      "title": "A ordem das coisas",
+      "subtitle": "se fosse a gente, começaria assim",
+      "blocks": [
+        {
+          "type": "table",
+          "table": {
+            "headers": [
+              "Quando",
+              "O que fazer",
+              "Custo"
+            ],
+            "widths": [
+              1,
+              3,
+              1.2
+            ],
+            "rows": [
+              [
+                "Esta semana",
+                "Cadastrar os serviços na ficha do Google, escrever restauro de couro na descrição, pedir avaliação aos clientes fiéis, trocar a foto do perfil",
+                "Só tempo"
+              ],
+              [
+                "Próximos 15 dias",
+                "Pedido de avaliação em toda entrega, padrão de gravação de antes e depois, catálogo e respostas rápidas no WhatsApp",
+                "Só tempo"
+              ],
+              [
+                "Próximos 30 dias",
+                "Site no ar no domínio da NO Detalhe, link na ficha do Google, primeira campanha no Google para restauro de couro e higienização",
+                "Site + verba de teste"
+              ],
+              [
+                "Próximos 90 dias",
+                "Anúncios com antes e depois no Instagram, lembretes de volta, pacote pronto pra vender, proposta para frotas, teste de sábado",
+                "Conteúdo + teste"
+              ]
+            ]
+          }
+        },
+        {
+          "type": "highlight",
+          "text": "Como a Bastidores faria a parte do site: uma prévia pronta com a logo nova, as fotos, os serviços e as avaliações reais. Se fizer sentido, publica-se no domínio da NO Detalhe."
+        },
+        {
+          "type": "label",
+          "text": "Perguntas que mudam o plano"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "De onde vêm os clientes novos hoje: indicação, Instagram ou Google?",
+            "Quantos carros por semana cabem no estúdio? A agenda está cheia?",
+            "Quanto do faturamento vem do couro? É o serviço que vocês querem vender mais?",
+            "Frota é um caminho que vocês querem crescer?"
+          ]
+        },
+        {
+          "type": "highlight",
+          "text": "Você pode aplicar tudo sozinho, do seu jeito e no seu tempo. Se quiser ajuda, é só chamar: WhatsApp (15) 99647-3071, fale com o João Pedro."
+        }
+      ]
+    }
+  ]
+}

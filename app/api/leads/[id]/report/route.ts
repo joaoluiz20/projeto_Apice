@@ -1,20 +1,58 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
+import type { Lead } from '@prisma/client'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
-import { buildReportPdf, ReportBlock } from '@/lib/report-pdf'
+import { Block, buildReportPdf, ReportDocument, Section } from '@/lib/report-pdf'
+import { InstagramScan, instagramHandle, scanInstagram, scanSite, SiteScan } from '@/lib/social-scan'
 
-const AGENCY_NAME = 'Bastidores' // troque pelo nome da sua agência
+// Identidade da agência usada na capa, no rodapé e no contato final.
+const AGENCY = {
+  brand: 'Bastidores', // troque pelo nome da sua agência
+  site: 'somosbastidoresmkt.com.br',
+  slogan: 'Enquanto você toca o negócio, a gente resolve o resto.',
+  credit: 'Feito por',
+}
 
-const yn = (v: unknown) => (v ? 'Sim' : 'Não')
-const txt = (v: unknown, fallback = 'Não informado') => (v === null || v === undefined || v === '' ? fallback : String(v))
-const list = (v: unknown): string[] => (Array.isArray(v) ? v.map((i) => String(i)) : [])
+const QUESTIONS = [
+  'Hoje, de onde vem a maior parte dos seus clientes novos?',
+  'Quanto tempo por semana você consegue dedicar às redes e ao atendimento online?',
+  'Qual serviço dá mais margem e deveria aparecer primeiro?',
+  'Existe verba mensal para anúncios ou o crescimento precisa ser orgânico no começo?',
+]
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+const txt = (v: unknown, fallback = 'Não informado') =>
+  v === null || v === undefined || v === '' ? fallback : String(v)
+const list = (v: unknown): string[] => (Array.isArray(v) ? v.map((i) => String(i)).filter(Boolean) : [])
+const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s)
+const num = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('pt-BR') : '—')
+const pct = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '—')
+
+function siteText(website: string | null, site: SiteScan | null): string {
+  if (!website) return 'Falta o site: não há site cadastrado para este negócio.'
+  if (!site?.ok) return `O site ${website} não respondeu durante a coleta.`
+  const parts = [`Site ${site.url}`]
+  if (site.title) parts.push(`título "${cut(site.title, 90)}"`)
+  if (site.description) parts.push(`descrição: ${cut(site.description, 220)}`)
+  parts.push(
+    `WhatsApp no site: ${site.hasWhatsapp ? 'sim' : 'não'}; formulário de contato: ${site.hasForm ? 'sim' : 'não'}.`,
+  )
+  return parts.join(' · ')
+}
+
+function instagramText(handle: string | null, ig: InstagramScan | null): string {
+  if (!handle) {
+    return 'Falta o Instagram: não encontramos perfil no cadastro nem no site. Para esse tipo de negócio, o Instagram costuma ser a vitrine principal antes do contato.'
+  }
+  if (!ig?.ok) return `Perfil @${handle} cadastrado, mas o Instagram não liberou os dados públicos durante a coleta.`
+  const parts = [`Instagram @${ig.handle}: ${num(ig.followers)} seguidores, ${num(ig.posts)} publicações`]
+  if (ig.category) parts.push(`categoria "${ig.category}"`)
+  if (ig.bio) parts.push(`bio: ${cut(ig.bio, 200)}`)
+  return parts.join(' · ')
+}
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser()
   if (!user) return new NextResponse('Não autorizado', { status: 401 })
 
@@ -37,86 +75,250 @@ export async function GET(
     return new NextResponse('Gere o conteúdo de IA antes de criar o relatório.', { status: 409 })
   }
 
-  const services: Array<{ service?: string; justification?: string; priceRange?: string }> =
-    Array.isArray(c.servicesRecommended) ? c.servicesRecommended : []
+  // Coleta pública: site primeiro (pode revelar o Instagram), depois Instagram.
+  const site = await scanSite(lead.website)
+  const handle = instagramHandle(lead.instagram) ?? instagramHandle(site?.instagramLink)
+  const ig = handle ? await scanInstagram(handle) : null
 
-  const sb: Record<string, number> = (a?.scoreBreakdown as any) ?? {}
-  const scoreRows = [
-    ['Presença digital', sb.presencaDigital],
-    ['Qualidade do site', sb.qualidadeSite],
-    ['Reputação online', sb.reputacaoOnline],
-    ['Oportunidade comercial', sb.oportunidadeComercial],
-  ].map(([k, v]) => [String(k), `${v ?? '—'}/25`])
+  // Mercado e concorrentes: outros leads da mesma categoria e cidade já cadastrados.
+  const peers: Lead[] = await prisma.lead.findMany({
+    where: {
+      ...leadScope(user),
+      id: { not: lead.id },
+      ...(lead.category ? { category: { equals: lead.category, mode: 'insensitive' as const } } : {}),
+      ...(lead.city ? { city: { equals: lead.city, mode: 'insensitive' as const } } : {}),
+    },
+    orderBy: [{ reviewCount: 'desc' }],
+    take: 100,
+  })
 
-  const blocks: ReportBlock[] = [
+  const city = lead.city ?? 'sua cidade'
+  const category = lead.category ?? 'negócios do mesmo segmento'
+  const all = [lead, ...peers]
+  const rated = all.filter((l) => typeof l.rating === 'number')
+  const avgRating = rated.length ? rated.reduce((s, l) => s + (l.rating ?? 0), 0) / rated.length : null
+  const avgReviews = all.length ? Math.round(all.reduce((s, l) => s + (l.reviewCount ?? 0), 0) / all.length) : 0
+  const rank =
+    [...all].sort((x, y) => (y.reviewCount ?? 0) - (x.reviewCount ?? 0)).findIndex((l) => l.id === lead.id) + 1
+
+  const problems = list(a?.problems)
+  const opportunities = list(a?.opportunities)
+  const services: Array<{ service?: string; justification?: string; priceRange?: string }> = Array.isArray(
+    c.servicesRecommended,
+  )
+    ? c.servicesRecommended
+    : []
+  const today = new Date().toLocaleDateString('pt-BR')
+
+  const portrait: Block[] = [
     {
-      kind: 'table',
-      title: '01 · Retrato de hoje',
-      headers: ['Campo', 'Situação'],
-      widths: [1, 2],
-      rows: [
-        ['Endereço', txt(lead.address)],
-        ['Telefone / WhatsApp', `${txt(lead.phone)} / ${txt(lead.whatsapp)}`],
-        ['Website', txt(lead.website, 'Não possui')],
-        ['Instagram', yn(a?.hasInstagram ?? lead.instagram)],
-        ['Facebook', yn(a?.hasFacebook ?? lead.facebook)],
-        ['Nota no Google', `${txt(lead.rating, 'N/A')} (${txt(lead.reviewCount, '0')} avaliações)`],
-        ['Score geral', `${txt(lead.score, '—')}/100`],
+      type: 'metrics',
+      items: [
+        {
+          value: lead.rating ? lead.rating.toFixed(1).replace('.', ',') : '—',
+          label: 'nota no Google',
+          source: `${num(lead.reviewCount)} avaliações`,
+        },
+        { value: `${lead.score}`, label: 'score digital', source: 'de 0 a 100' },
+        {
+          value: ig?.ok ? num(ig.followers) : '—',
+          label: 'seguidores no Instagram',
+          source: handle ? `@${handle}` : 'falta o Instagram',
+        },
+        { value: ig?.ok ? num(ig.posts) : '—', label: 'publicações no Instagram' },
       ],
     },
+    { type: 'label', text: 'Site' },
+    { type: 'paragraph', text: siteText(lead.website, site) },
+    { type: 'label', text: 'Instagram' },
+    handle
+      ? { type: 'paragraph', text: instagramText(handle, ig) }
+      : { type: 'highlight', text: instagramText(null, null) },
+    { type: 'label', text: 'Leitura geral' },
+    { type: 'paragraph', text: cut(txt(c.recommendation, 'Recomendação ainda não gerada.'), 700) },
+  ]
+
+  const market: Block[] = [
     {
-      kind: 'table',
-      title: '02 · Análise do site',
-      headers: ['Item', 'Resultado'],
-      widths: [1, 1],
-      rows: [
-        ['Site funcionando', yn(a?.websiteWorking)],
-        ['HTTPS', yn(a?.websiteHttps)],
-        ['Responsivo', yn(a?.websiteResponsive)],
-        ['Chamada para ação (CTA)', yn(a?.websiteHasCta)],
-        ['WhatsApp no site', yn(a?.websiteHasWhatsapp)],
-        ['Formulário de contato', yn(a?.websiteHasForms)],
-        ['SEO', `${txt(a?.websiteSeoScore, '—')}/100`],
-        ['Velocidade', `${txt(a?.websiteSpeedScore, '—')}/100`],
-        ['Fotos no Google', yn(a?.googleHasPhotos)],
-        ['Anúncios pagos', yn(a?.runsAds)],
+      type: 'metrics',
+      items: [
+        { value: `${all.length}`, label: `negócios de ${category} na base` },
+        { value: avgRating ? avgRating.toFixed(1).replace('.', ',') : '—', label: 'nota média no Google' },
+        { value: num(avgReviews), label: 'avaliações em média' },
+        { value: rank ? `${rank}º` : '—', label: 'posição por nº de avaliações' },
+        { value: pct(all.filter((l) => l.website).length, all.length), label: 'têm site' },
+        { value: pct(all.filter((l) => l.instagram).length, all.length), label: 'têm Instagram' },
+        { value: pct(all.filter((l) => l.whatsapp).length, all.length), label: 'têm WhatsApp cadastrado' },
+        { value: pct(all.filter((l) => (l.rating ?? 0) >= 4.5).length, all.length), label: 'com nota 4,5 ou mais' },
       ],
     },
-    { kind: 'table', title: 'Pontuação', headers: ['Dimensão', 'Pontos'], widths: [2, 1], rows: scoreRows },
-    { kind: 'list', title: '03 · Problemas identificados', items: list(a?.problems) },
-    { kind: 'list', title: '04 · Oportunidades', items: list(a?.opportunities) },
+    peers.length
+      ? {
+          type: 'paragraph',
+          text: `Comparação feita com ${peers.length} negócios de ${category} em ${city} já levantados pelo sistema.`,
+        }
+      : {
+          type: 'highlight',
+          text: `Ainda não há outros negócios de ${category} em ${city} na base. Faça uma busca desse segmento para enriquecer este comparativo.`,
+        },
+    { type: 'sources', text: `Fonte: dados públicos do Google coletados pelo sistema até ${today}.` },
+  ]
+
+  const trends: Block[] = opportunities.length
+    ? opportunities.slice(0, 4).flatMap((o, i): Block[] => [
+        { type: 'label', text: `Tendência ${i + 1}` },
+        { type: 'paragraph', text: cut(o, 320) },
+      ])
+    : [{ type: 'paragraph', text: 'A análise ainda não listou oportunidades para este negócio.' }]
+  trends.push({
+    type: 'highlight',
+    text: handle
+      ? `Quem é escolhido hoje é quem aparece bem no Google e mantém o Instagram ativo. ${lead.name} já tem os dois canais: o próximo passo é usá-los com constância.`
+      : `Quem é escolhido hoje é quem aparece bem no Google e mantém o Instagram ativo. Falta o Instagram de ${lead.name}: esse é o primeiro canal a abrir.`,
+  })
+
+  const top = peers.slice(0, 5)
+  const better = top.filter((p) => (p.reviewCount ?? 0) > (lead.reviewCount ?? 0))
+  const competitors: Block[] = [
+    top.length
+      ? {
+          type: 'table',
+          table: {
+            headers: ['Negócio', 'Nota', 'Avaliações', 'Site', 'Instagram'],
+            widths: [2.2, 0.7, 1, 0.8, 0.9],
+            rows: [lead, ...top].map((p) => [
+              p.id === lead.id ? `${p.name} (você)` : p.name,
+              p.rating ? p.rating.toFixed(1).replace('.', ',') : '—',
+              num(p.reviewCount),
+              p.website ? 'Sim' : 'Não',
+              p.instagram ? 'Sim' : 'Falta',
+            ]),
+          },
+        }
+      : { type: 'paragraph', text: `Nenhum concorrente de ${category} em ${city} foi levantado ainda.` },
+    { type: 'label', text: 'Onde eles estão na frente' },
     {
-      kind: 'text',
-      title: '05 · Recomendação',
-      text: txt(c.recommendation, 'Não informada.'),
-      highlight: true,
+      type: 'bullets',
+      items: better.length
+        ? better.slice(0, 3).map((p) => `${p.name}: ${num(p.reviewCount)} avaliações contra ${num(lead.reviewCount)}.`)
+        : ['Nenhum concorrente da base tem mais avaliações que você.'],
     },
+    { type: 'label', text: 'Onde você pode ganhar' },
     {
-      kind: 'table',
-      title: '06 · Serviços recomendados',
-      headers: ['Serviço', 'Por que', 'Faixa de preço'],
-      widths: [1.2, 2, 1],
-      rows: services.length
-        ? services.map((s) => [txt(s.service, '—'), txt(s.justification, '—'), txt(s.priceRange, '—')])
-        : [['Nenhum serviço sugerido.', '', '']],
+      type: 'bullets',
+      items: [
+        !handle ? 'Falta o Instagram: abrir o perfil já coloca você no mesmo jogo dos concorrentes.' : null,
+        !lead.website ? 'Ter um site simples com WhatsApp coloca você à frente de quem só tem rede social.' : null,
+        ...opportunities.slice(0, 2),
+      ]
+        .filter((i): i is string => !!i)
+        .slice(0, 3),
     },
-    { kind: 'text', title: '07 · Como resolver', text: txt(c.proposal, 'Não informado.') },
+  ]
+  const captures = [
+    site?.image ? { url: site.image, caption: `Site de ${lead.name}` } : null,
+    ig?.image ? { url: ig.image, caption: `Instagram @${handle}` } : null,
+  ].filter((i): i is { url: string; caption: string } => !!i)
+  if (captures.length) competitors.push({ type: 'images', items: captures })
+
+  const point = (i: number): Section => {
+    const problem = problems[i]
+    const fix = opportunities[i]
+    const svc = services[i]
+    const blocks: Block[] = problem
+      ? [
+          { type: 'label', text: 'O que vimos' },
+          { type: 'paragraph', text: cut(problem, 600) },
+          { type: 'label', text: 'Por que importa' },
+          {
+            type: 'paragraph',
+            text: cut(txt(svc?.justification, 'Cada ponto sem resolver é um cliente que escolhe o concorrente.'), 600),
+          },
+          { type: 'label', text: 'O que fazer' },
+          { type: 'highlight', text: cut(txt(fix, svc?.service ?? 'Revisar este ponto na próxima conversa.'), 500) },
+        ]
+      : [{ type: 'paragraph', text: 'A análise não apontou mais um problema para este negócio.' }]
+    if (problem && svc?.service) {
+      blocks.push({
+        type: 'paragraph',
+        text: `Serviço sugerido: ${svc.service}${svc.priceRange ? ` (${svc.priceRange})` : ''}.`,
+      })
+    }
+    return {
+      number: String(i + 5).padStart(2, '0'),
+      title: `Ponto ${i + 1}`,
+      subtitle: problem ? cut(problem, 70) : 'sem ponto adicional',
+      blocks,
+    }
+  }
+
+  const order: Block[] = [
     {
-      kind: 'text',
-      title: '08 · Próximo passo',
-      text: `Mensagem sugerida para WhatsApp:\n${txt(c.messageShort, 'Não informada.')}`,
-      highlight: true,
+      type: 'table',
+      table: {
+        headers: ['Ordem', 'O que fazer', 'Por que', 'Investimento'],
+        widths: [0.6, 1.6, 2.4, 1.1],
+        rows: services.length
+          ? services
+              .slice(0, 4)
+              .map((s, i) => [
+                `${i + 1}º`,
+                txt(s.service, '—'),
+                cut(txt(s.justification, '—'), 160),
+                txt(s.priceRange, '—'),
+              ])
+          : [['—', 'Nenhum serviço sugerido.', '', '']],
+      },
+    },
+    { type: 'label', text: 'Perguntas que mudam o plano' },
+    { type: 'numbered', items: QUESTIONS },
+    {
+      type: 'highlight',
+      text: `Esse diagnóstico é seu. Use como quiser, com a gente ou sem a gente. Se quiser conversar: ${AGENCY.site}`,
     },
   ]
 
-  const bytes = await buildReportPdf({
-    agency: AGENCY_NAME,
-    leadName: lead.name,
-    category: txt(lead.category, ''),
-    location: `${txt(lead.city, '')}/${txt(lead.state, '')}`,
-    date: new Date().toLocaleDateString('pt-BR'),
-    blocks,
-  })
+  const sections: Section[] = [
+    { number: '01', title: 'Retrato de hoje', subtitle: 'como o negócio aparece para quem procura', blocks: portrait },
+    { number: '02', title: `Mercado em ${city}`, subtitle: `o tamanho do jogo em ${category}`, blocks: market },
+    { number: '03', title: 'Pra onde o mercado vai', subtitle: 'o que muda nos próximos meses', blocks: trends },
+    { number: '04', title: 'Concorrentes', subtitle: 'quem disputa o mesmo cliente', blocks: competitors },
+    point(0),
+    point(1),
+    point(2),
+    point(3),
+    { number: '09', title: 'A ordem das coisas', subtitle: 'por onde começar', blocks: order },
+  ]
+
+  const report: ReportDocument = {
+    brand: AGENCY.brand,
+    footerLabel: `Diagnóstico ${lead.name}`,
+    onePagePerSection: true, // capa + 9 seções = 10 páginas
+    cover: {
+      kicker: AGENCY.brand,
+      title: 'diagnóstico de presente',
+      subtitle: 'RAIO-X do seu negócio · versão essencial',
+      business: lead.name,
+      intro: `Um olhar de fora sobre como ${lead.name} é encontrado, escolhido e lembrado em ${city}.`,
+      groups: [
+        {
+          label: 'O que olhamos',
+          text: `Google, site${lead.website ? '' : ' (falta)'}, Instagram${handle ? '' : ' (falta)'} e concorrentes de ${category} em ${city}.`,
+        },
+        {
+          label: 'Como ler',
+          text: 'Comece pelo retrato de hoje. Os pontos 1 a 4 são o que mais pesa. A última página mostra a ordem sugerida.',
+        },
+        { label: 'Data', text: `Levantamento feito em ${today}. Alguns números podem mudar com o tempo.` },
+      ],
+      credit: AGENCY.credit,
+      site: AGENCY.site,
+      slogan: AGENCY.slogan,
+    },
+    sections,
+  }
+
+  const bytes = await buildReportPdf(report)
 
   return new NextResponse(Buffer.from(bytes), {
     headers: {
