@@ -125,7 +125,8 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `relatorio-${leadId}.pdf`
+      const slug = (lead?.name ?? 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cliente'
+      a.download = `relatorio-${slug}.pdf`
       a.click()
       URL.revokeObjectURL(url)
     } catch {

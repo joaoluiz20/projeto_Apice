@@ -18,11 +18,19 @@ const AGENCY = {
 }
 
 const QUESTIONS = [
-  'Hoje, de onde vem a maior parte dos seus clientes novos?',
-  'Quanto tempo por semana você consegue dedicar às redes e ao atendimento online?',
-  'Qual serviço dá mais margem e deveria aparecer primeiro?',
-  'Existe verba mensal para anúncios ou o crescimento precisa ser orgânico no começo?',
+  'Quantos clientes novos você quer por mês nos próximos 90 dias?',
+  'Hoje, de onde vem a maior parte dos seus clientes? Vale ajustar esse canal primeiro.',
+  'Qual serviço traz mais margem? Ele deve ser o primeiro que o cliente vê.',
+  'Você tem verba para anúncios ou prefere começar pelo que é gratuito e crescer aos poucos?',
 ]
+
+// Nome do arquivo baixado: "Padaria São José" -> "Padaria-Sao-Jose"
+const fileSlug = (name: string) =>
+  name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'cliente'
 
 const txt = (v: unknown, fallback = 'Não informado') =>
   v === null || v === undefined || v === '' ? fallback : String(v)
@@ -210,8 +218,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   trends.push({
     type: 'highlight',
     text: handle
-      ? `Quem é escolhido hoje é quem aparece bem no Google e mantém o Instagram ativo. ${lead.name} já tem os dois canais: o próximo passo é usá-los com constância.`
-      : `Quem é escolhido hoje é quem aparece bem no Google e mantém o Instagram ativo. Falta o Instagram de ${lead.name}: esse é o primeiro canal a abrir.`,
+      ? `O cliente de hoje pesquisa antes de ligar. Quem aparece bem no Google e mantém o Instagram ativo é lembrado. ${lead.name} já tem os dois canais: falta usá-los com constância para virar a primeira opção.`
+      : `O cliente de hoje pesquisa antes de ligar. Quem aparece bem no Google e mantém o Instagram ativo é lembrado. Sem o Instagram, ${lead.name} fica fora dessa conversa. Abrir esse canal é o primeiro passo.`,
   })
 
   const top = peers.slice(0, 5)
@@ -233,14 +241,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           },
         }
       : { type: 'paragraph', text: `Nenhum concorrente de ${category} em ${city} foi levantado ainda.` },
-    { type: 'label', text: 'Onde eles estão na frente' },
+    { type: 'label', text: 'Onde a concorrência leva o seu cliente' },
     {
       type: 'bullets',
       items: better.length
         ? better.slice(0, 3).map((p) => `${p.name}: ${num(p.reviewCount)} avaliações contra ${num(lead.reviewCount)}.`)
         : ['Nenhum concorrente da base tem mais avaliações que você.'],
     },
-    { type: 'label', text: 'Onde você pode ganhar' },
+    { type: 'label', text: 'Onde você pode ganhar a disputa' },
     {
       type: 'bullets',
       items: [
@@ -265,14 +273,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const svc = services[i]
     if (!problem) return null
     const blocks: Block[] = [
-      { type: 'label', text: 'O que está travando clientes' },
+      { type: 'label', text: 'Onde o cliente desiste' },
       { type: 'paragraph', text: cut(problem, 600) },
-      { type: 'label', text: 'O que você ganha ao resolver' },
+      { type: 'label', text: 'Quanto isso custa para você' },
       {
         type: 'paragraph',
-        text: cut(txt(svc?.justification, 'Cada ponto sem resolver é um cliente que escolhe o concorrente.'), 600),
+        text: cut(
+          txt(
+            svc?.justification,
+            'Quem procura o serviço decide em poucos segundos. Se não encontra o que precisa, vai para o próximo nome da lista.',
+          ),
+          600,
+        ),
       },
-      { type: 'label', text: 'O que mudar' },
+      { type: 'label', text: 'Como resolver' },
       { type: 'highlight', text: cut(txt(fix, svc?.service ?? 'Revisar este ponto na próxima conversa.'), 500) },
     ]
     if (svc?.service) {
@@ -302,23 +316,23 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         { value: `${problems.length}`, label: 'pontos que hoje afastam clientes', source: 'levantados na análise' },
       ],
     },
-    { type: 'label', text: 'O que mais está custando clientes' },
+    { type: 'label', text: 'Onde você está perdendo clientes hoje' },
     {
       type: 'bullets',
       items: problems.slice(0, 3).map((p) => cut(p, 180)),
     },
-    { type: 'label', text: 'O que muda com o plano' },
+    { type: 'label', text: 'O que muda quando você ajustar' },
     {
       type: 'bullets',
       items: opportunities.slice(0, 3).map((o) => cut(o, 180)),
     },
     {
       type: 'highlight',
-      text: `Quem é encontrado, avaliado e chamado primeiro fecha a venda. Este documento mostra, por ordem de impacto, o que ${lead.name} pode ajustar para atrair mais clientes em ${city}.`,
+      text: `Em ${city}, quem aparece primeiro e responde rápido fica com o cliente. ${lead.name} já tem base para isso: o que falta são alguns ajustes de maior impacto, listados neste documento por ordem de prioridade.`,
     },
   ]
 
-  const nextStep = `Próximo passo: responda esta proposta ou fale com a gente em ${AGENCY.site}${AGENCY.whatsapp ? ` ou pelo WhatsApp ${AGENCY.whatsapp}` : ''}. Em uma conversa rápida, definimos as prioridades e o que entra no primeiro mês.`
+  const nextStep = `Vamos conversar? Responda esta proposta ou fale com a gente em ${AGENCY.site}${AGENCY.whatsapp ? ` ou pelo WhatsApp ${AGENCY.whatsapp}` : ''}. Na primeira conversa, definimos as duas mudanças com maior retorno e o que entra no primeiro mês. Sem compromisso.`
 
   const order: Block[] = [
     {
@@ -338,19 +352,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           : [['—', 'Nenhum serviço sugerido.', '', '']],
       },
     },
-    { type: 'label', text: 'Para decidirmos juntos' },
+    { type: 'label', text: 'Para avançarmos' },
     { type: 'numbered', items: QUESTIONS },
     { type: 'highlight', text: nextStep },
   ]
 
   const body: Section[] = [
-    { number: '', title: 'Resumo para decisão', subtitle: 'o que está em jogo e por onde começar', blocks: summary },
-    { number: '', title: 'Como você aparece hoje', subtitle: 'como o negócio aparece para quem procura', blocks: portrait },
+    { number: '', title: 'Onde você perde clientes', subtitle: 'o resumo do que está em jogo', blocks: summary },
+    { number: '', title: 'Como o cliente te encontra', subtitle: 'a sua imagem para quem está procurando agora', blocks: portrait },
     { number: '', title: `Mercado em ${city}`, subtitle: `o tamanho do jogo em ${category}`, blocks: market },
     { number: '', title: 'Pra onde o mercado vai', subtitle: 'o que muda nos próximos meses', blocks: trends },
     { number: '', title: 'Quem disputa seu cliente', subtitle: 'o que a concorrência faz para aparecer primeiro', blocks: competitors },
     ...changes,
-    { number: '', title: 'Seu plano de ação', subtitle: 'por onde começar', blocks: order },
+    { number: '', title: 'Seu plano para ganhar clientes', subtitle: 'por onde começar, na ordem certa', blocks: order },
   ]
   const sections: Section[] = body.map((s, i) => ({ ...s, number: String(i + 1).padStart(2, '0') }))
 
@@ -360,10 +374,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     onePagePerSection: true, // capa + uma página por seção
     cover: {
       kicker: AGENCY.brand,
-      title: 'mais clientes',
-      subtitle: 'diagnóstico e plano de ação',
+      title: 'seus clientes procuram',
+      subtitle: 'e você está perdendo a disputa',
       business: lead.name,
-      intro: `Um plano prático para ${lead.name} ser encontrado, escolhido e lembrado por mais clientes em ${city}.`,
+      intro: `Quem procura ${category} em ${city} escolhe em minutos. Este documento mostra onde ${lead.name} perde essa escolha e o que ajustar para ser o primeiro nome lembrado.`,
       groups: [
         {
           label: 'O que olhamos',
@@ -371,7 +385,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         },
         {
           label: 'Como ler',
-          text: 'Comece pelo resumo. Depois veja cada mudança sugerida. A última página traz o plano e o próximo passo.',
+          text: 'Comece pelo resumo, onde estão as perdas. Depois veja cada ajuste sugerido. A última página traz o plano e como começar.',
         },
         { label: 'Data', text: `Levantamento feito em ${today}. Alguns números podem mudar com o tempo.` },
       ],
@@ -387,7 +401,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   return new NextResponse(Buffer.from(bytes), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="relatorio-${lead.id}.pdf"`,
+      'Content-Disposition': `attachment; filename="relatorio-${fileSlug(lead.name)}.pdf"`,
     },
   })
 }
