@@ -334,7 +334,8 @@ export async function buildReportPdf(data: ReportDocument): Promise<Uint8Array> 
   const f = {} as Fonts
   for (const key of Object.keys(FONT_FILES) as (keyof typeof FONT_FILES)[]) {
     const bytes = readFileSync(path.join(FONT_DIR, FONT_FILES[key]))
-    f[key] = await doc.embedFont(bytes, { subset: true })
+    // Fonte completa (sem subconjunto): o subconjunto do fontkit deixava vogais sem glifo nos leitores de PDF.
+    f[key] = await doc.embedFont(bytes, { subset: false })
   }
 
   const images = await loadImages(doc, data.sections)
@@ -352,7 +353,8 @@ export async function buildReportPdf(data: ReportDocument): Promise<Uint8Array> 
     font: f.bodyBold,
     color: C.muted,
   })
-  cover0.drawText(clean(cover.title), { x: MARGIN, y: PAGE_H - 170, size: 46, font: f.hand, color: C.ink })
+  // Título em Archivo Black: a Caveat não renderizava todas as letras no PDF gerado.
+  cover0.drawText(clean(cover.title), { x: MARGIN, y: PAGE_H - 170, size: 34, font: f.title, color: C.ink })
   cover0.drawText(clean(cover.subtitle.toUpperCase()), {
     x: MARGIN,
     y: PAGE_H - 200,
