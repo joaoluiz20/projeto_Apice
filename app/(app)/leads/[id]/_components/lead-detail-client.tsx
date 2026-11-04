@@ -125,7 +125,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `relatorio-${leadId}.doc`
+      a.download = `relatorio-${leadId}.pdf`
       a.click()
       URL.revokeObjectURL(url)
     } catch {
@@ -298,7 +298,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         <button
           onClick={handleReport}
           className="px-4 py-2 border rounded-lg text-sm font-medium hover:opacity-90">
-            Relatório Word
+            Relatório PDF
         </button>
         <button
           onClick={() => handleAction('approve')}
