@@ -12,6 +12,7 @@ import { InstagramScan, instagramHandle, scanInstagram, scanSite, SiteScan } fro
 const AGENCY = {
   brand: 'Bastidores', // troque pelo nome da sua agência
   site: 'somosbastidoresmkt.com.br',
+  whatsapp: '', // ex.: '(11) 99999-9999'; vazio = não aparece no PDF
   slogan: 'Enquanto você toca o negócio, a gente resolve o resto.',
   credit: 'Feito por',
 }
@@ -257,36 +258,67 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   ].filter((i): i is { url: string; caption: string } => !!i)
   if (captures.length) competitors.push({ type: 'images', items: captures })
 
-  const point = (i: number): Section => {
+  // Uma seção por problema real da análise; sem problema, não há página vazia.
+  const changeSection = (i: number): Section | null => {
     const problem = problems[i]
     const fix = opportunities[i]
     const svc = services[i]
-    const blocks: Block[] = problem
-      ? [
-          { type: 'label', text: 'O que vimos' },
-          { type: 'paragraph', text: cut(problem, 600) },
-          { type: 'label', text: 'Por que importa' },
-          {
-            type: 'paragraph',
-            text: cut(txt(svc?.justification, 'Cada ponto sem resolver é um cliente que escolhe o concorrente.'), 600),
-          },
-          { type: 'label', text: 'O que fazer' },
-          { type: 'highlight', text: cut(txt(fix, svc?.service ?? 'Revisar este ponto na próxima conversa.'), 500) },
-        ]
-      : [{ type: 'paragraph', text: 'A análise não apontou mais um problema para este negócio.' }]
-    if (problem && svc?.service) {
+    if (!problem) return null
+    const blocks: Block[] = [
+      { type: 'label', text: 'O que está travando clientes' },
+      { type: 'paragraph', text: cut(problem, 600) },
+      { type: 'label', text: 'O que você ganha ao resolver' },
+      {
+        type: 'paragraph',
+        text: cut(txt(svc?.justification, 'Cada ponto sem resolver é um cliente que escolhe o concorrente.'), 600),
+      },
+      { type: 'label', text: 'O que mudar' },
+      { type: 'highlight', text: cut(txt(fix, svc?.service ?? 'Revisar este ponto na próxima conversa.'), 500) },
+    ]
+    if (svc?.service) {
       blocks.push({
         type: 'paragraph',
         text: `Serviço sugerido: ${svc.service}${svc.priceRange ? ` (${svc.priceRange})` : ''}.`,
       })
     }
-    return {
-      number: String(i + 5).padStart(2, '0'),
-      title: `Ponto ${i + 1}`,
-      subtitle: problem ? cut(problem, 70) : 'sem ponto adicional',
-      blocks,
-    }
+    return { number: '', title: `Mudança ${i + 1}`, subtitle: cut(problem, 70), blocks }
   }
+  const changes = [0, 1, 2, 3].map(changeSection).filter((s): s is Section => !!s)
+
+  const summary: Block[] = [
+    {
+      type: 'metrics',
+      items: [
+        {
+          value: lead.rating ? lead.rating.toFixed(1).replace('.', ',') : '—',
+          label: 'nota no Google',
+          source: `${num(lead.reviewCount)} avaliações`,
+        },
+        {
+          value: rank ? `${rank}º` : '—',
+          label: `posição entre ${all.length} negócios de ${category}`,
+          source: 'por número de avaliações',
+        },
+        { value: `${problems.length}`, label: 'pontos que hoje afastam clientes', source: 'levantados na análise' },
+      ],
+    },
+    { type: 'label', text: 'O que mais está custando clientes' },
+    {
+      type: 'bullets',
+      items: problems.slice(0, 3).map((p) => cut(p, 180)),
+    },
+    { type: 'label', text: 'O que muda com o plano' },
+    {
+      type: 'bullets',
+      items: opportunities.slice(0, 3).map((o) => cut(o, 180)),
+    },
+    {
+      type: 'highlight',
+      text: `Quem é encontrado, avaliado e chamado primeiro fecha a venda. Este documento mostra, por ordem de impacto, o que ${lead.name} pode ajustar para atrair mais clientes em ${city}.`,
+    },
+  ]
+
+  const nextStep = `Próximo passo: responda esta proposta ou fale com a gente em ${AGENCY.site}${AGENCY.whatsapp ? ` ou pelo WhatsApp ${AGENCY.whatsapp}` : ''}. Em uma conversa rápida, definimos as prioridades e o que entra no primeiro mês.`
 
   const order: Block[] = [
     {
@@ -306,36 +338,32 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           : [['—', 'Nenhum serviço sugerido.', '', '']],
       },
     },
-    { type: 'label', text: 'Perguntas que mudam o plano' },
+    { type: 'label', text: 'Para decidirmos juntos' },
     { type: 'numbered', items: QUESTIONS },
-    {
-      type: 'highlight',
-      text: `Esse diagnóstico é seu. Use como quiser, com a gente ou sem a gente. Se quiser conversar: ${AGENCY.site}`,
-    },
+    { type: 'highlight', text: nextStep },
   ]
 
-  const sections: Section[] = [
-    { number: '01', title: 'Retrato de hoje', subtitle: 'como o negócio aparece para quem procura', blocks: portrait },
-    { number: '02', title: `Mercado em ${city}`, subtitle: `o tamanho do jogo em ${category}`, blocks: market },
-    { number: '03', title: 'Pra onde o mercado vai', subtitle: 'o que muda nos próximos meses', blocks: trends },
-    { number: '04', title: 'Concorrentes', subtitle: 'quem disputa o mesmo cliente', blocks: competitors },
-    point(0),
-    point(1),
-    point(2),
-    point(3),
-    { number: '09', title: 'A ordem das coisas', subtitle: 'por onde começar', blocks: order },
+  const body: Section[] = [
+    { number: '', title: 'Resumo para decisão', subtitle: 'o que está em jogo e por onde começar', blocks: summary },
+    { number: '', title: 'Como você aparece hoje', subtitle: 'como o negócio aparece para quem procura', blocks: portrait },
+    { number: '', title: `Mercado em ${city}`, subtitle: `o tamanho do jogo em ${category}`, blocks: market },
+    { number: '', title: 'Pra onde o mercado vai', subtitle: 'o que muda nos próximos meses', blocks: trends },
+    { number: '', title: 'Quem disputa seu cliente', subtitle: 'o que a concorrência faz para aparecer primeiro', blocks: competitors },
+    ...changes,
+    { number: '', title: 'Seu plano de ação', subtitle: 'por onde começar', blocks: order },
   ]
+  const sections: Section[] = body.map((s, i) => ({ ...s, number: String(i + 1).padStart(2, '0') }))
 
   const report: ReportDocument = {
     brand: AGENCY.brand,
-    footerLabel: `Diagnóstico ${lead.name}`,
-    onePagePerSection: true, // capa + 9 seções = 10 páginas
+    footerLabel: `Plano de crescimento · ${lead.name}`,
+    onePagePerSection: true, // capa + uma página por seção
     cover: {
       kicker: AGENCY.brand,
-      title: 'diagnóstico de presente',
-      subtitle: 'RAIO-X do seu negócio · versão essencial',
+      title: 'mais clientes',
+      subtitle: 'diagnóstico e plano de ação',
       business: lead.name,
-      intro: `Um olhar de fora sobre como ${lead.name} é encontrado, escolhido e lembrado em ${city}.`,
+      intro: `Um plano prático para ${lead.name} ser encontrado, escolhido e lembrado por mais clientes em ${city}.`,
       groups: [
         {
           label: 'O que olhamos',
@@ -343,7 +371,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         },
         {
           label: 'Como ler',
-          text: 'Comece pelo retrato de hoje. Os pontos 1 a 4 são o que mais pesa. A última página mostra a ordem sugerida.',
+          text: 'Comece pelo resumo. Depois veja cada mudança sugerida. A última página traz o plano e o próximo passo.',
         },
         { label: 'Data', text: `Levantamento feito em ${today}. Alguns números podem mudar com o tempo.` },
       ],
