@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 
 const AGENCY_NAME = 'Bastidores' // troque pelo nome da sua agência
@@ -27,17 +27,15 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await auth()
-  const userId = (session?.user as any)?.id as string | undefined
-  if (!userId) return new NextResponse('Não autorizado', { status: 401 })
+  const user = await getSessionUser()
+  if (!user) return new NextResponse('Não autorizado', { status: 401 })
 
   const { id } = await params
   const leadId = parseInt(id, 10)
   if (isNaN(leadId)) return new NextResponse('ID inválido', { status: 400 })
 
-  // Dono checado na própria consulta: lead de outra conta vira 404
   const lead = await prisma.lead.findFirst({
-    where: { id: leadId, userId },
+    where: { id: leadId, ...leadScope(user) },
     include: {
       analyses: { take: 1, orderBy: { analyzedAt: 'desc' } },
       content: { take: 1, orderBy: { generatedAt: 'desc' } },

@@ -1,18 +1,23 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest } from 'next/server'
-import { auth } from '@/auth'
+import { getSessionUser } from '@/lib/authz'
 import { jobs } from '../route'
 
 export async function GET(request: NextRequest) {
-  const session = await auth()
-  if (!session?.user) {
+  const user = await getSessionUser()
+  if (!user) {
     return new Response('Não autorizado', { status: 401 })
   }
 
   const jobId = request.nextUrl.searchParams.get('jobId')
   if (!jobId) {
     return new Response('jobId obrigatório', { status: 400 })
+  }
+
+  const existingJob = jobs.get(jobId)
+  if (existingJob && existingJob.ownerId !== user.id && !user.isAdmin) {
+    return new Response('Não autorizado', { status: 403 })
   }
 
   const encoder = new TextEncoder()

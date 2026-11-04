@@ -1,28 +1,30 @@
 export const dynamic = 'force-dynamic'
 
 import { NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 
 export async function GET() {
-  const session = await auth()
-  if (!session?.user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  const user = await getSessionUser()
+  if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  const scope = leadScope(user)
 
   try {
     const [total, approved, pending, rejected, analyzed, leads] = await Promise.all([
-      prisma.lead.count(),
-      prisma.lead.count({ where: { status: 'approved' } }),
-      prisma.lead.count({ where: { status: 'pending' } }),
-      prisma.lead.count({ where: { status: 'rejected' } }),
-      prisma.lead.count({ where: { status: 'analyzed' } }),
+      prisma.lead.count({ where: scope }),
+      prisma.lead.count({ where: { ...scope, status: 'approved' } }),
+      prisma.lead.count({ where: { ...scope, status: 'pending' } }),
+      prisma.lead.count({ where: { ...scope, status: 'rejected' } }),
+      prisma.lead.count({ where: { ...scope, status: 'analyzed' } }),
       prisma.lead.findMany({
+        where: scope,
         orderBy: { createdAt: 'desc' },
         take: 10,
         select: { id: true, name: true, category: true, city: true, state: true, score: true, status: true, createdAt: true },
       }),
     ])
 
-    const avgScore = await prisma.lead.aggregate({ _avg: { score: true } })
+    const avgScore = await prisma.lead.aggregate({ where: scope, _avg: { score: true } })
 
     // Status distribution for chart
     const statusData = [

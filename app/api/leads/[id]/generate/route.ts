@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest } from 'next/server'
-import { auth } from '@/auth'
+import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { SEGMENTS_CONFIG } from '@/lib/demo-leads'
 
@@ -9,8 +9,8 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await auth()
-  if (!session?.user) {
+  const user = await getSessionUser()
+  if (!user) {
     return new Response(JSON.stringify({ error: 'Não autorizado' }), { status: 401, headers: { 'Content-Type': 'application/json' } })
   }
 
@@ -20,8 +20,8 @@ export async function POST(
     return new Response(JSON.stringify({ error: 'ID inválido' }), { status: 400, headers: { 'Content-Type': 'application/json' } })
   }
 
-  const lead = await prisma.lead.findUnique({
-    where: { id: leadId },
+  const lead = await prisma.lead.findFirst({
+    where: { id: leadId, ...leadScope(user) },
     include: { analyses: { take: 1, orderBy: { analyzedAt: 'desc' } } },
   })
   if (!lead) {

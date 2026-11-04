@@ -1,12 +1,12 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 
 export async function GET(request: NextRequest) {
-  const session = await auth()
-  if (!session?.user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  const user = await getSessionUser()
+  if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
   try {
     const url = new URL(request.url)
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const sortBy = url.searchParams.get('sortBy') || 'score'
     const sortDir = url.searchParams.get('sortDir') || 'desc'
 
-    const where: any = {}
+    const where: any = leadScope(user)
     if (status && status !== 'all') where.status = status
     if (category) where.category = category
     if (city) where.city = { contains: city, mode: 'insensitive' }

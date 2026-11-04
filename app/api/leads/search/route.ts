@@ -1,18 +1,18 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/auth'
+import { getSessionUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 /*import { generateDemoLeads } from '@/lib/demo-leads' */
 
 // In-memory job tracking
-const jobs = new Map<string, { progress: number; messages: string[]; leadIds: number[]; done: boolean; error?: string }>()
+const jobs = new Map<string, { ownerId: string; progress: number; messages: string[]; leadIds: number[]; done: boolean; error?: string }>()
 
 export { jobs }
 
 export async function POST(request: NextRequest) {
-  const session = await auth()
-  if (!session?.user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  const user = await getSessionUser()
+  if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
   try {
     const body = await request.json()
@@ -23,10 +23,10 @@ export async function POST(request: NextRequest) {
     }
 
     const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    jobs.set(jobId, { progress: 0, messages: ['Iniciando prospecção...'], leadIds: [], done: false })
+    jobs.set(jobId, { ownerId: user.id, progress: 0, messages: ['Iniciando prospecção...'], leadIds: [], done: false })
 
     // Process in background
-    processSearchJob(jobId, city, state, segment, keyword, limit).catch((err: any) => {
+    processSearchJob(jobId, city, state, segment, keyword, limit, user.id).catch((err: any) => {
       const job = jobs.get(jobId)
       if (job) {
         job.error = err?.message || 'Erro desconhecido'
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function processSearchJob(jobId: string, city: string, state: string, segment: string, keyword: string | null, limit: number) {
+async function processSearchJob(jobId: string, city: string, state: string, segment: string, keyword: string | null, limit: number, ownerId: string) {
   const job = jobs.get(jobId)
   if (!job) return
 
@@ -134,7 +134,7 @@ async function processSearchJob(jobId: string, city: string, state: string, segm
     const raw = rawLeads[i]
     if (!raw) continue
     try {
-      const lead = await prisma.lead.create({ data: { ...raw, status: 'pending' } })
+      const lead = await prisma.lead.create({ data: { ...raw, status: 'pending', userId: ownerId } })
       job.leadIds.push(lead.id)
       await prisma.leadEvent.create({
         data: { leadId: lead.id, eventType: 'created', description: `Lead coletado via ${raw.source}` },
