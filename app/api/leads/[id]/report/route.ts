@@ -67,7 +67,7 @@ export async function GET(
   const today = new Date().toLocaleDateString('pt-BR')
 
   const html = `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
 <meta charset="utf-8">
 <title>Relatório - ${esc(lead.name)}</title>
@@ -90,15 +90,10 @@ export async function GET(
   ul { padding-left: 18px; }
   li { margin-bottom: 4px; }
   .header { border-bottom: 1px solid #E5E7EB; font-size: 11px; color: #6B7280; margin-bottom: 12px; padding-bottom: 4px; }
-  .toolbar { position: fixed; top: 10px; right: 10px; }
-  .toolbar button { padding: 8px 14px; background: #2563EB; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
   .section { page-break-inside: avoid; }
-  @media print { .toolbar { display: none; } }
 </style>
 </head>
 <body>
-<div class="toolbar"><button onclick="window.print()">Salvar como PDF</button></div>
-
 <div class="cover">
   <h1>Diagnóstico Digital</h1>
   <div class="sub">${esc(lead.name)}</div>
@@ -179,8 +174,8 @@ ${ul(a?.opportunities)}
 
   return new NextResponse(html, {
     headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Content-Disposition': `inline; filename="relatorio-${lead.id}.html"`,
+      'Content-Type': 'application/msword; charset=utf-8',
+      'Content-Disposition': `attachment; filename="relatorio-${lead.id}.doc"`,
     },
   })
 }

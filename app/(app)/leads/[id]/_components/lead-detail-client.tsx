@@ -114,6 +114,25 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
     }
   }
 
+  const handleReport = async () => {
+    try {
+      const res = await fetch(`/api/leads/${leadId}/report`)
+      if (!res.ok) {
+        toast.error((await res.text()) || 'Erro ao gerar relatório')
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `relatorio-${leadId}.doc`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      toast.error('Erro ao gerar relatório')
+    }
+  }
+
   const handleGenerate = async () => {
     setGenerating(true)
     setGenProgress(0)
@@ -277,9 +296,9 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           {generating ? `Gerando... ${genProgress}%` : 'Gerar Conteúdo IA'}
         </button>
         <button
-          onClick={() => window.open(`/api/leads/${leadId}/report`, '_blank')}
+          onClick={handleReport}
           className="px-4 py-2 border rounded-lg text-sm font-medium hover:opacity-90">
-            Relatório PDF
+            Relatório Word
         </button>
         <button
           onClick={() => handleAction('approve')}
