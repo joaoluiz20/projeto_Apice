@@ -1,3 +1,5 @@
+import { findCnpjInText } from './cnpj'
+
 // Coleta pública de informações do site e do Instagram de um lead, usada no relatório PDF.
 // Tudo é "melhor esforço": se a página não responder, o campo volta vazio e o relatório avisa.
 
@@ -14,6 +16,7 @@ export type SiteScan = {
   hasWhatsapp: boolean
   hasForm: boolean
   instagramLink?: string // link de Instagram encontrado no site
+  cnpj?: string // CNPJ válido escrito na página (ex.: rodapé)
 }
 
 export type InstagramScan = {
@@ -102,6 +105,7 @@ export async function scanSite(raw?: string | null): Promise<SiteScan | null> {
     hasWhatsapp: /wa\.me\/|api\.whatsapp\.com|web\.whatsapp\.com/i.test(html),
     hasForm: /<form[\s>]/i.test(html),
     instagramLink: ig && !['p', 'reel', 'explore'].includes(ig[1].toLowerCase()) ? ig[0] : undefined,
+    cnpj: findCnpjInText(html.replace(/<[^>]+>/g, ' ')) ?? undefined,
   }
 }
 

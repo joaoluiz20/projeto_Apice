@@ -71,6 +71,7 @@ model Lead {
   whatsapp       String?
   website        String?
   instagram      String?
+  cnpj           String?
   facebook       String?
   googleBusiness String?
   email          String?

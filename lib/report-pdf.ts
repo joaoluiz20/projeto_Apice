@@ -446,6 +446,7 @@ export async function buildReportPdf(data: ReportDocument): Promise<Uint8Array> 
       }
     } catch (err) {
       if (!(err instanceof PageFull)) throw err
+      console.warn(`[relatorio] seção "${s.title}" foi resumida para caber em uma página`)
       w.text('(conteúdo resumido para caber na página)', MARGIN, PAGE_H - BOTTOM + 8, 7.5, f.bodyItalic, C.muted)
     }
   }

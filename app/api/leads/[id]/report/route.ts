@@ -5,6 +5,7 @@ import type { Lead } from '@prisma/client'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { Block, buildReportPdf, ReportDocument, Section } from '@/lib/report-pdf'
+import { lookupCnpj, normalizeCnpj } from '@/lib/cnpj'
 import { InstagramScan, instagramHandle, scanInstagram, scanSite, SiteScan } from '@/lib/social-scan'
 
 // Identidade da agência usada na capa, no rodapé e no contato final.
@@ -79,6 +80,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const site = await scanSite(lead.website)
   const handle = instagramHandle(lead.instagram) ?? instagramHandle(site?.instagramLink)
   const ig = handle ? await scanInstagram(handle) : null
+  // Contato oficial: CNPJ do cadastro ou o que aparece no site (rodapé).
+  const cnpjNum = normalizeCnpj(lead.cnpj) ?? site?.cnpj ?? null
+  const company = cnpjNum ? await lookupCnpj(cnpjNum) : null
 
   // Mercado e concorrentes: outros leads da mesma categoria e cidade já cadastrados.
   const peers: Lead[] = await prisma.lead.findMany({
@@ -110,6 +114,37 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     : []
   const today = new Date().toLocaleDateString('pt-BR')
 
+  const contact: Block[] = company
+    ? [
+        { type: 'label', text: 'Contato oficial (Receita Federal)' },
+        {
+          type: 'table',
+          table: {
+            headers: ['Campo', 'Dado'],
+            widths: [1, 2.6],
+            rows: [
+              ['Razão social', txt(company.razaoSocial)],
+              ['Telefone cadastrado', company.phones.length ? company.phones.join(' · ') : 'Não cadastrado na Receita'],
+              ['E-mail cadastrado', txt(company.email, 'Não cadastrado')],
+              [
+                'Responsável(is)',
+                company.socios.length
+                  ? company.socios.slice(0, 3).map((s) => (s.cargo ? `${s.nome} (${s.cargo})` : s.nome)).join('; ')
+                  : 'Não informado',
+              ],
+              ['Situação cadastral', txt(company.situacao)],
+            ],
+          },
+        },
+      ]
+    : [
+        { type: 'label', text: 'Contato oficial' },
+        {
+          type: 'paragraph',
+          text: `Falta o CNPJ: não encontramos o CNPJ no cadastro nem no site de ${lead.name}. Sem ele, não há telefone oficial na base pública. Cadastre o CNPJ no lead para o relatório trazer o telefone da Receita.`,
+        },
+      ]
+
   const portrait: Block[] = [
     {
       type: 'metrics',
@@ -134,6 +169,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     handle
       ? { type: 'paragraph', text: instagramText(handle, ig) }
       : { type: 'highlight', text: instagramText(null, null) },
+    ...contact,
     { type: 'label', text: 'Leitura geral' },
     { type: 'paragraph', text: cut(txt(c.recommendation, 'Recomendação ainda não gerada.'), 700) },
   ]
