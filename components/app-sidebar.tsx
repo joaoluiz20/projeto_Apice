@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   X,
+  ShieldCheck,
 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
@@ -23,9 +24,10 @@ const navItems = [
   { href: '/settings', label: 'Configurações', icon: Settings },
 ]
 
-export function AppSidebar() {
+export function AppSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const items = isAdmin ? [...navItems, { href: '/admin', label: 'Usuários', icon: ShieldCheck }] : navItems
 
   return (
     <>
@@ -71,7 +73,7 @@ export function AppSidebar() {
         {/* Nav */}
         <nav className="flex-1 py-6">
           <ul>
-            {navItems.map((item, index) => {
+            {items.map((item, index) => {
               const isActive = pathname === item.href || (item.href !== '/' && pathname?.startsWith(item.href))
               return (
                 <li key={item.href}>
