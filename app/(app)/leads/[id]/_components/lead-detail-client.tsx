@@ -8,7 +8,7 @@ import {
   CheckCircle, XCircle, AlertTriangle, Lightbulb, Copy,
   ExternalLink, Download, Send, MessageSquare, Clock,
   Shield, Eye, Loader2, RefreshCw, Maximize2, FileText,
-  TrendingUp, Zap, BarChart3,
+  TrendingUp, Zap, BarChart3, Camera, Share2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -325,7 +325,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto bg-card rounded-xl p-1.5">
+      <div className="flex gap-1 overflow-x-auto bg-card rounded-xl border border-border p-1.5">
         {tabs.map((tab) => (
           <button
             key={tab.key}
@@ -344,19 +344,19 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
       <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         {activeTab === 'resumo' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-card rounded-xl p-5 shadow-md space-y-3">
+            <div className="bg-card rounded-xl border border-border p-5 shadow-sm space-y-3">
               <h3 className="font-semibold text-sm flex items-center gap-2"><Building2 className="w-4 h-4 text-primary" /> Informações</h3>
               <div className="space-y-2 text-sm">
                 {lead?.address && <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="w-3.5 h-3.5 shrink-0" /> {lead.address}</p>}
                 {lead?.phone && <p className="flex items-center gap-2 text-muted-foreground"><Phone className="w-3.5 h-3.5 shrink-0" /> <span suppressHydrationWarning>{lead.phone}</span></p>}
                 {lead?.email && <p className="flex items-center gap-2 text-muted-foreground"><Mail className="w-3.5 h-3.5 shrink-0" /> <span suppressHydrationWarning>{lead.email}</span></p>}
                 {lead?.website && <a href={lead.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline"><Globe className="w-3.5 h-3.5 shrink-0" /> {lead.website}</a>}
-                {lead?.instagram && <p className="flex items-center gap-2 text-muted-foreground">📷 {lead.instagram}</p>}
-                {lead?.facebook && <p className="flex items-center gap-2 text-muted-foreground">📘 {lead.facebook}</p>}
+                {lead?.instagram && <p className="flex items-center gap-2 text-muted-foreground"><Camera className="w-3.5 h-3.5 shrink-0" /> {lead.instagram}</p>}
+                {lead?.facebook && <p className="flex items-center gap-2 text-muted-foreground"><Share2 className="w-3.5 h-3.5 shrink-0" /> {lead.facebook}</p>}
                 {lead?.rating != null && <p className="flex items-center gap-2 text-muted-foreground"><Star className="w-3.5 h-3.5 text-yellow-400" /> {lead.rating} ({lead?.reviewCount ?? 0} avaliações)</p>}
               </div>
             </div>
-            <div className="bg-card rounded-xl p-5 shadow-md">
+            <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
               <h3 className="font-semibold text-sm flex items-center gap-2 mb-3"><TrendingUp className="w-4 h-4 text-primary" /> Score Breakdown</h3>
               {analysis?.scoreBreakdown ? (
                 <div className="space-y-3">
@@ -381,7 +381,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
 
         {activeTab === 'auditoria' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-card rounded-xl p-5 shadow-md">
+            <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
               <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Globe className="w-4 h-4 text-primary" /> Website</h3>
               {analysis ? (
                 <>
@@ -404,7 +404,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               ) : <p className="text-sm text-muted-foreground">Análise não realizada ainda.</p>}
             </div>
             <div className="space-y-6">
-              <div className="bg-card rounded-xl p-5 shadow-md">
+              <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                 <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Star className="w-4 h-4 text-yellow-400" /> Google & Redes</h3>
                 {analysis ? (
                   <>
@@ -417,19 +417,19 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               </div>
               {analysis && (
                 <>
-                  <div className="bg-card rounded-xl p-5 shadow-md">
+                  <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                     <h3 className="font-semibold text-sm mb-3 flex items-center gap-2 text-red-400"><XCircle className="w-4 h-4" /> Problemas</h3>
                     <ul className="space-y-1">
                       {(analysis?.problems as string[] ?? []).map((p: string, i: number) => (
-                        <li key={i} className="text-xs text-red-300 flex items-start gap-1.5"><span className="shrink-0 mt-0.5">❌</span> {p}</li>
+                        <li key={i} className="text-xs text-red-300 flex items-start gap-1.5"><XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {p}</li>
                       ))}
                     </ul>
                   </div>
-                  <div className="bg-card rounded-xl p-5 shadow-md">
+                  <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                     <h3 className="font-semibold text-sm mb-3 flex items-center gap-2 text-green-400"><Lightbulb className="w-4 h-4" /> Oportunidades</h3>
                     <ul className="space-y-1">
                       {(analysis?.opportunities as string[] ?? []).map((o: string, i: number) => (
-                        <li key={i} className="text-xs text-green-300 flex items-start gap-1.5"><span className="shrink-0 mt-0.5">✅</span> {o}</li>
+                        <li key={i} className="text-xs text-green-300 flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {o}</li>
                       ))}
                     </ul>
                   </div>
@@ -443,11 +443,11 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           <div className="space-y-6">
             {content ? (
               <>
-                <div className="bg-card rounded-xl p-5 shadow-md">
+                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                   <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4 text-primary" /> Recomendação Comercial</h3>
                   <p className="text-sm text-foreground/80 whitespace-pre-wrap">{content?.recommendation ?? 'N/A'}</p>
                 </div>
-                <div className="bg-card rounded-xl p-5 shadow-md">
+                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                   <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Zap className="w-4 h-4 text-primary" /> Serviços Recomendados</h3>
                   <div className="space-y-3">
                     {(content?.servicesRecommended as any[] ?? []).map((s: any, i: number) => (
@@ -461,13 +461,13 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                     ))}
                   </div>
                 </div>
-                <div className="bg-card rounded-xl p-5 shadow-md">
+                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                   <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><FileText className="w-4 h-4 text-primary" /> Proposta de Valor</h3>
                   <p className="text-sm text-foreground/80 whitespace-pre-wrap">{content?.proposal ?? 'N/A'}</p>
                 </div>
               </>
             ) : (
-              <div className="bg-card rounded-xl p-8 text-center">
+              <div className="bg-card rounded-xl border border-border p-8 text-center">
                 <Lightbulb className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Clique em "Gerar Conteúdo IA" para criar a recomendação comercial.</p>
               </div>
@@ -479,7 +479,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           <div className="space-y-6">
             {content ? (
               <>
-                <div className="bg-card rounded-xl p-5 shadow-md">
+                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-sm flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Mensagem Curta</h3>
                     <button onClick={() => copyToClipboard(content?.messageShort ?? '')} className="text-xs text-primary flex items-center gap-1 hover:underline">
@@ -498,7 +498,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                     </a>
                   )}
                 </div>
-                <div className="bg-card rounded-xl p-5 shadow-md">
+                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-sm flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Mensagem Completa (Follow-up)</h3>
                     <button onClick={() => copyToClipboard(content?.messageFull ?? '')} className="text-xs text-primary flex items-center gap-1 hover:underline">
@@ -509,7 +509,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                 </div>
               </>
             ) : (
-              <div className="bg-card rounded-xl p-8 text-center">
+              <div className="bg-card rounded-xl border border-border p-8 text-center">
                 <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Clique em "Gerar Conteúdo IA" para criar as mensagens.</p>
               </div>
@@ -565,7 +565,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                 </div>
               </>
             ) : (
-              <div className="bg-card rounded-xl p-8 text-center">
+              <div className="bg-card rounded-xl border border-border p-8 text-center">
                 <Eye className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Clique em "Gerar Conteúdo IA" para criar o protótipo do site.</p>
               </div>
@@ -576,7 +576,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         {activeTab === 'status' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-6">
-              <div className="bg-card rounded-xl p-5 shadow-md">
+              <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
                 <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Timeline</h3>
                 <div className="space-y-3">
                   {events.length === 0 ? (
@@ -615,7 +615,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               )}
             </div>
 
-            <div className="bg-card rounded-xl p-5 shadow-md">
+            <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
               <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Notas Internas</h3>
               <div className="space-y-2 mb-4 max-h-48 overflow-y-auto">
                 {notes.length === 0 ? (

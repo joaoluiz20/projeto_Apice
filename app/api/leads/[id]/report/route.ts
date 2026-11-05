@@ -375,7 +375,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const nextStep = `Vamos conversar? Responda esta proposta${AGENCY.site ? ` ou fale com a gente em ${AGENCY.site}` : ''}${AGENCY.whatsapp ? ` ou pelo WhatsApp ${AGENCY.whatsapp}` : ''}. Na primeira conversa, definimos as duas mudanças com maior retorno e o que entra no primeiro mês. Sem compromisso.`
 
-  const priorityServices = [
+  const priorityServices: Array<{ service?: string; justification?: string; priceRange?: string }> = [
     ...salesPoints.map(({ service, opportunity }) => ({ service, justification: opportunity })),
     ...services,
   ]

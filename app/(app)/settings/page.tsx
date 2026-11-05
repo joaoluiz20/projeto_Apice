@@ -129,7 +129,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Integrations */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-xl p-6 shadow-md">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
         <h2 className="font-semibold text-sm flex items-center gap-2 mb-4">
           <Key className="w-4 h-4 text-primary" /> Integrações
         </h2>
@@ -149,7 +149,7 @@ export default function SettingsPage() {
       </motion.div>
 
       {/* WhatsApp */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-card rounded-xl p-6 shadow-md">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
         <h2 className="font-semibold text-sm flex items-center gap-2 mb-4">
           <MessageCircle className="w-4 h-4 text-green-400" /> WhatsApp
         </h2>
@@ -197,7 +197,7 @@ export default function SettingsPage() {
       </motion.div>
 
       {/* Profile */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-card rounded-xl p-6 shadow-md">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
         <h2 className="font-semibold text-sm flex items-center gap-2 mb-4">
           <User className="w-4 h-4 text-primary" /> Perfil
         </h2>
@@ -234,7 +234,7 @@ export default function SettingsPage() {
       </motion.div>
 
       {/* Services */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="bg-card rounded-xl p-6 shadow-md">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
         <h2 className="font-semibold text-sm flex items-center gap-2 mb-4">
           <Briefcase className="w-4 h-4 text-primary" /> Serviços Oferecidos
         </h2>

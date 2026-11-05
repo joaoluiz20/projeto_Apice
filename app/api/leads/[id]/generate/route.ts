@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { SEGMENTS_CONFIG } from '@/lib/demo-leads'
+import { describeVariant, pickPrototypeVariant } from '@/lib/prototype-variant'
 
 export async function POST(
   request: NextRequest,
@@ -30,6 +31,8 @@ export async function POST(
 
   const analysis = lead.analyses?.[0]
   const segConfig = SEGMENTS_CONFIG[lead.category ?? ''] ?? { colors: '#2563EB,#FFFFFF', style: 'profissional' }
+  // Visual próprio deste lead: paleta, fontes, hero e cards variam entre leads do mesmo nicho.
+  const variant = pickPrototypeVariant({ id: lead.id, name: lead.name })
 
   const prompt = `Você é um consultor comercial especializado em serviços digitais. Analise esta empresa e gere todo o conteúdo necessário para prospecção.
 
@@ -62,7 +65,7 @@ Gere um JSON com:
   "proposal": "Proposta de valor completa (3-4 parágrafos com formatação)",
   "messageShort": "Mensagem curta para WhatsApp (max 300 chars, primeira abordagem)",
   "messageFull": "Mensagem completa para WhatsApp (follow-up detalhado com proposta)",
-  "prototypeHtml": "Código HTML5+CSS3+JS puro completo para um site profissional para esta empresa. Design: cores ${segConfig.colors}, estilo ${segConfig.style}. DEVE ser auto-contido em um único HTML, responsivo, com: header fixo com nome/logo, hero com CTA, seção serviços, sobre, contato com formulário, botão flutuante WhatsApp (${lead.whatsapp ?? lead.phone ?? ''}), footer. Use fontes do Google Fonts via CDN. NÃO use React/Vue/Angular. Design PROFISSIONAL moderno."
+  "prototypeHtml": "Código HTML5+CSS3+JS puro completo para um site profissional para esta empresa. Design: estilo ${segConfig.style} do segmento, mas com ESTA identidade visual, obrigatória e diferente de outros sites do mesmo segmento: ${describeVariant(variant)} Use as cores da paleta acima (não use outras cores de marca). DEVE ser auto-contido em um único HTML, responsivo, com: header fixo com nome/logo, hero com CTA, seção serviços, sobre, contato com formulário, botão flutuante WhatsApp (${lead.whatsapp ?? lead.phone ?? ''}), footer. Use fontes do Google Fonts via CDN. NÃO use React/Vue/Angular. Design PROFISSIONAL moderno."
 }
 
 IMPORTANTE: O prototypeHtml DEVE ser um HTML completo e funcional, começando com <!DOCTYPE html>.

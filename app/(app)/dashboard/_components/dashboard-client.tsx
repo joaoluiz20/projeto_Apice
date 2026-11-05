@@ -131,13 +131,15 @@ export function DashboardClient() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
-            className="bg-card rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow"
+            className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-shadow"
           >
-            <div className="flex items-center gap-2 mb-2">
-              <card.icon className={`w-5 h-5 ${card.color}`} />
-              <span className="text-xs text-muted-foreground font-medium">{card.label}</span>
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{card.label}</span>
+              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-secondary/70">
+                <card.icon className={`w-4 h-4 ${card.color}`} />
+              </span>
             </div>
-            <p className="text-2xl md:text-3xl font-bold font-mono">
+            <p className="text-2xl md:text-3xl font-bold font-mono tracking-tight">
               <AnimatedNumber value={(stats as any)?.[card.key] ?? 0} />
             </p>
           </motion.div>
@@ -149,7 +151,7 @@ export function DashboardClient() {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-card rounded-xl p-5 shadow-md"
+          className="bg-card rounded-xl border border-border p-5 shadow-sm"
         >
           <h2 className="text-sm font-semibold flex items-center gap-2 mb-4">
             <BarChart3 className="w-4 h-4 text-primary" />
@@ -164,7 +166,7 @@ export function DashboardClient() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-card rounded-xl p-5 shadow-md"
+          className="bg-card rounded-xl border border-border p-5 shadow-sm"
         >
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold flex items-center gap-2">

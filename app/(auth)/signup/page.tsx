@@ -56,7 +56,7 @@ export default function SignupPage() {
         <p className="text-muted-foreground mt-2">Junte-se ao Projeto APICE</p>
       </div>
 
-      <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
+      <div className="bg-card rounded-xl border border-border p-6 shadow-lg border border-border">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-sm font-medium mb-1.5 block">Nome</label>

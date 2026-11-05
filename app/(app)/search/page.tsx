@@ -105,7 +105,7 @@ export default function SearchPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-card rounded-xl p-6 shadow-md"
+          className="bg-card rounded-xl border border-border p-6 shadow-sm"
         >
           <form onSubmit={handleSearch} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -241,7 +241,7 @@ export default function SearchPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-card rounded-xl p-6 shadow-md"
+          className="bg-card rounded-xl border border-border p-6 shadow-sm"
         >
           <h2 className="text-sm font-semibold mb-4 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-primary" />

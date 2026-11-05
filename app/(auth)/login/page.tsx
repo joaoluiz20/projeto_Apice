@@ -40,12 +40,12 @@ export default function LoginPage() {
         <div className="w-14 h-14 rounded-xl bg-primary mx-auto mb-4 flex items-center justify-center">
           <Zap className="w-8 h-8 text-primary-foreground" />
         </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">PROJETO APICE</h1>
-        <p className="text-muted-foreground mt-2">Prospecção comercial automatizada</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight">Entrar na sua conta</h1>
+        <p className="text-sm text-muted-foreground mt-1.5">Projeto APICE · Prospecção comercial</p>
       </div>
 
-      <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="bg-card rounded-xl p-6 shadow-md border border-border">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="text-sm font-medium mb-1.5 block">Email</label>
             <div className="relative">
@@ -79,8 +79,9 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full py-2.5 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Entrar
+            {!loading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
         <p className="text-center text-sm text-muted-foreground mt-4">
