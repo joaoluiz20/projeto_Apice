@@ -10,10 +10,10 @@ import { InstagramScan, instagramHandle, scanInstagram, scanSite, SiteScan } fro
 
 // Identidade da agência usada na capa, no rodapé e no contato final.
 const AGENCY = {
-  brand: 'Bastidores', // troque pelo nome da sua agência
-  site: 'somosbastidoresmkt.com.br',
+  brand: 'APICE',
+  site: '', // a empresa ainda não possui site
   whatsapp: '', // ex.: '(11) 99999-9999'; vazio = não aparece no PDF
-  slogan: 'Enquanto você toca o negócio, a gente resolve o resto.',
+  slogan: '',
   credit: 'Feito por',
 }
 
@@ -114,8 +114,44 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const rank =
     [...all].sort((x, y) => (y.reviewCount ?? 0) - (x.reviewCount ?? 0)).findIndex((l) => l.id === lead.id) + 1
 
-  const problems = list(a?.problems)
-  const opportunities = list(a?.opportunities)
+  const isEmptyFinding = (value: string) =>
+    /\b(?:não encontrado|nenhum(?:a)?(?: problema| ponto| oportunidade)?(?: identificado|identificada| encontrado|encontrada)?|sem dados)\b/i.test(value) ||
+    /^(?:pontos? (?:a |para )?melhorar:?\s*)?(?:n\/a|—|-)\.?$/i.test(value.trim())
+  const analyzedProblems = list(a?.problems).filter((item) => !isEmptyFinding(item))
+  const analyzedOpportunities = list(a?.opportunities).filter((item) => !isEmptyFinding(item))
+  const salesPoints = [
+    !lead.website
+      ? {
+          problem: 'A empresa ainda não possui um site cadastrado. Sem uma página própria, fica mais difícil apresentar os serviços com clareza e transformar visitas em pedidos de orçamento.',
+          opportunity: 'Criar uma landing page profissional, responsiva e focada em conversão, com serviços, diferenciais, prova social e botão de contato.',
+          service: 'Landing page',
+        }
+      : {
+          problem: 'Com um site existente, vale verificar se o design, a leitura no celular e o caminho até o contato estão ajudando o visitante a dar o próximo passo.',
+          opportunity: 'Revisar o design e a experiência da página, priorizando leitura em celular, apresentação objetiva dos serviços, chamadas para ação e contato simples.',
+          service: 'Otimização de landing page',
+        },
+    a?.runsAds !== true
+      ? {
+          problem: 'A análise não identificou campanhas pagas ativas. Isso pode limitar a visibilidade da empresa para pessoas que já procuram esse serviço na região.',
+          opportunity: 'Planejar tráfego pago no Google e/ou Meta, direcionando os anúncios para uma página de conversão e medindo contatos e pedidos de orçamento.',
+          service: 'Tráfego pago (Google/Meta Ads)',
+        }
+      : null,
+    {
+      problem: 'Esta análise não dispõe de dados para confirmar se o WhatsApp já possui automação. Esse canal pode ser estruturado para agilizar a triagem e as primeiras respostas aos clientes.',
+      opportunity: 'Avaliar um bot de automação para responder dúvidas frequentes, apresentar opções de serviço e coletar informações para agilizar o atendimento humano.',
+      service: 'Automação WhatsApp (chatbot)',
+    },
+  ].filter((item): item is { problem: string; opportunity: string; service: string } => !!item)
+  const problems = [
+    ...salesPoints.map((item) => item.problem),
+    ...analyzedProblems.filter((item) => !/site|anúncio|tráfego pago|whatsapp|chatbot|automação/i.test(item)),
+  ]
+  const opportunities = [
+    ...salesPoints.map((item) => item.opportunity),
+    ...analyzedOpportunities.filter((item) => !/landing page|site|anúncio|tráfego pago|whatsapp|chatbot|automação/i.test(item)),
+  ]
   const services: Array<{ service?: string; justification?: string; priceRange?: string }> = Array.isArray(
     c.servicesRecommended,
   )
@@ -266,22 +302,23 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   ].filter((i): i is { url: string; caption: string } => !!i)
   if (captures.length) competitors.push({ type: 'images', items: captures })
 
-  // Uma seção por problema real da análise; sem problema, não há página vazia.
+  // Uma seção por ponto de atenção ou oportunidade, incluindo recomendações comerciais inferidas dos dados.
   const changeSection = (i: number): Section | null => {
     const problem = problems[i]
     const fix = opportunities[i]
-    const svc = services[i]
+    const svc = i < salesPoints.length ? undefined : services[i - salesPoints.length]
+    const suggestedService = salesPoints[i]?.service ?? svc?.service
     if (!problem) return null
     const blocks: Block[] = [
-      { type: 'label', text: 'Onde o cliente desiste' },
+      { type: 'label', text: 'Ponto de atenção' },
       { type: 'paragraph', text: cut(problem, 600) },
-      { type: 'label', text: 'Quanto isso custa para você' },
+      { type: 'label', text: 'Impacto potencial' },
       {
         type: 'paragraph',
         text: cut(
           txt(
             svc?.justification,
-            'Quem procura o serviço decide em poucos segundos. Se não encontra o que precisa, vai para o próximo nome da lista.',
+            'Uma jornada digital pouco clara pode dificultar o contato e levar potenciais clientes a procurar outras opções.',
           ),
           600,
         ),
@@ -289,13 +326,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       { type: 'label', text: 'Como resolver' },
       { type: 'highlight', text: cut(txt(fix, svc?.service ?? 'Revisar este ponto na próxima conversa.'), 500) },
     ]
-    if (svc?.service) {
+    if (suggestedService) {
       blocks.push({
         type: 'paragraph',
-        text: `Serviço sugerido: ${svc.service}${svc.priceRange ? ` (${svc.priceRange})` : ''}.`,
+        text: `Serviço sugerido: ${suggestedService}${svc?.priceRange ? ` (${svc.priceRange})` : ''}.`,
       })
     }
-    return { number: '', title: `Mudança ${i + 1}`, subtitle: cut(problem, 70), blocks }
+    return { number: '', title: `Oportunidade ${i + 1}`, subtitle: cut(problem, 70), blocks }
   }
   const changes = [0, 1, 2, 3].map(changeSection).filter((s): s is Section => !!s)
 
@@ -313,10 +350,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           label: `posição entre ${all.length} negócios de ${category}`,
           source: 'por número de avaliações',
         },
-        { value: `${problems.length}`, label: 'pontos que hoje afastam clientes', source: 'levantados na análise' },
+        {
+          value: `${problems.length}`,
+          label: 'pontos de atenção e oportunidades',
+          source: 'levantados na análise',
+        },
       ],
     },
-    { type: 'label', text: 'Onde você está perdendo clientes hoje' },
+    { type: 'label', text: 'Pontos de atenção identificados e oportunidades de melhoria' },
     {
       type: 'bullets',
       items: problems.slice(0, 3).map((p) => cut(p, 180)),
@@ -332,7 +373,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     },
   ]
 
-  const nextStep = `Vamos conversar? Responda esta proposta ou fale com a gente em ${AGENCY.site}${AGENCY.whatsapp ? ` ou pelo WhatsApp ${AGENCY.whatsapp}` : ''}. Na primeira conversa, definimos as duas mudanças com maior retorno e o que entra no primeiro mês. Sem compromisso.`
+  const nextStep = `Vamos conversar? Responda esta proposta${AGENCY.site ? ` ou fale com a gente em ${AGENCY.site}` : ''}${AGENCY.whatsapp ? ` ou pelo WhatsApp ${AGENCY.whatsapp}` : ''}. Na primeira conversa, definimos as duas mudanças com maior retorno e o que entra no primeiro mês. Sem compromisso.`
+
+  const priorityServices = [
+    ...salesPoints.map(({ service, opportunity }) => ({ service, justification: opportunity })),
+    ...services,
+  ]
+    .filter((service, index, all) => all.findIndex((item) => item.service === service.service) === index)
+    .slice(0, 4)
 
   const order: Block[] = [
     {
@@ -340,15 +388,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       table: {
         headers: ['Ordem', 'O que fazer', 'Por que', 'Investimento'],
         widths: [0.6, 1.6, 2.4, 1.1],
-        rows: services.length
-          ? services
-              .slice(0, 4)
-              .map((s, i) => [
-                `${i + 1}º`,
-                txt(s.service, '—'),
-                cut(txt(s.justification, '—'), 160),
-                txt(s.priceRange, '—'),
-              ])
+        rows: priorityServices.length
+          ? priorityServices.map((s, i) => [
+              `${i + 1}º`,
+              txt(s.service, '—'),
+              cut(txt(s.justification, '—'), 160),
+              txt(s.priceRange, 'A combinar'),
+            ])
           : [['—', 'Nenhum serviço sugerido.', '', '']],
       },
     },

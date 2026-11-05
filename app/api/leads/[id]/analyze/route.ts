@@ -47,6 +47,9 @@ Dados da empresa:
 - Website funcionando: ${websiteWorking ? 'Sim' : 'Não'}
 - HTTPS: ${websiteHttps ? 'Sim' : 'Não'}
 
+Avalie também oportunidades comerciais para landing pages (ou melhoria de design, experiência mobile e chamadas para ação do site), tráfego pago no Google/Meta e automação de atendimento por WhatsApp.
+Não use expressões vagas como "não encontrado" ou "nenhum ponto" como problema. Quando faltar um canal, transforme isso em uma oportunidade concreta de melhoria e explique o possível impacto comercial. Diferencie fatos observados de hipóteses: quando não houver dados para confirmar anúncios ativos ou bot no WhatsApp, diga que a análise não conseguiu confirmar, sem afirmar que não existem. Sugira ações específicas, priorizadas e relacionadas aos dados disponíveis.
+
 Responda em JSON com a seguinte estrutura:
 {
   "websiteResponsive": boolean,
