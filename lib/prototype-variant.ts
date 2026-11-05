@@ -1,12 +1,11 @@
 // Variação visual dos protótipos. A escolha é determinística por lead (mesmo lead = mesmo
-// visual ao regenerar), mas leads diferentes do mesmo nicho recebem paleta, fontes e layout diferentes.
+// visual ao regenerar). Paleta e fontes não mudam; a composição da página (layout) é o que
+// muda entre leads, para os sites não parecerem todos iguais.
 
 export type PrototypeVariant = {
   palette: { name: string; primary: string; accent: string; background: string; text: string }
   fonts: { heading: string; body: string }
-  hero: string
-  cards: string
-  navigation: string
+  layout: { name: string; brief: string }
 }
 
 const PALETTES: PrototypeVariant['palette'][] = [
@@ -31,25 +30,42 @@ const FONT_PAIRS: PrototypeVariant['fonts'][] = [
   { heading: 'Bebas Neue', body: 'Roboto' },
 ]
 
-const HEROES = [
-  'hero dividido: texto e CTA à esquerda, bloco de destaque com cor primária à direita',
-  'hero centralizado com faixa de cor sólida, título grande e dois botões de ação',
-  'hero em tela cheia com gradiente da cor primária para a cor de destaque e CTA flutuante',
-  'hero com cartão de destaque sobreposto a um bloco de cor, e prova social (nota e avaliações) abaixo',
+const LAYOUTS: PrototypeVariant['layout'][] = [
+  {
+    name: 'Editorial',
+    brief: 'Estrutura de revista: cabeçalho enxuto com nome à esquerda e links à direita; hero com título grande alinhado à esquerda, ocupando a largura, sem imagem de fundo; serviços como lista numerada com linhas finas entre os itens, sem cards; sobre em duas colunas, com uma frase em destaque; contato em bloco grande com telefone, endereço e WhatsApp; rodapé mínimo.',
+  },
+  {
+    name: 'Painel lateral',
+    brief: 'Layout dividido: coluna fixa à esquerda, na cor primária, com cerca de 35% da largura no desktop, contendo nome, segmento, cidade, avaliação real e o botão principal; coluna direita rolável com serviços, sobre e contato. No celular, a coluna lateral vira um bloco superior compacto.',
+  },
+  {
+    name: 'Cardápio',
+    brief: 'Serviços apresentados como lista de itens, cada um com nome, descrição curta e uma linha pontilhada até o preço ou a expressão "sob consulta", em duas colunas; hero com o nome da empresa em tipografia grande sobre fundo sólido na cor primária; diferenciais em faixa horizontal; contato centralizado com endereço e horário.',
+  },
+  {
+    name: 'Mosaico',
+    brief: 'Grade assimétrica de blocos de tamanhos diferentes, sem sombras; um bloco grande na cor de destaque com a principal proposta de valor; blocos menores para serviços, localização, avaliações reais e contato; nenhum bloco igual ao outro em tamanho.',
+  },
+  {
+    name: 'Faixas',
+    brief: 'Seções em faixas de largura total que alternam o fundo claro e a cor primária; cada seção começa com um número grande como marcador (01, 02, 03); hero com título e subtítulo à esquerda e um bloco de informações (endereço, telefone, avaliação) à direita.',
+  },
+  {
+    name: 'Jornada',
+    brief: 'Após o hero, os serviços viram etapas numeradas ligadas por uma linha vertical, como um passo a passo de atendimento; depois, sobre e avaliações reais; no final, um formulário curto de três campos sobre um fundo suave na cor primária.',
+  },
 ]
 
-const CARDS = [
-  'cards com bordas arredondadas grandes e sombra suave',
-  'cards retos com borda fina na cor de destaque e fundo claro',
-  'serviços em lista numerada grande, sem cards, separados por linhas finas',
-  'cards com numeração grande em destaque e fundo levemente colorido',
-]
-
-const NAVS = [
-  'menu fixo no topo com fundo sólido e botão de contato à direita',
-  'menu transparente que fica sólido ao rolar, com logo à esquerda',
-  'menu superior fino com telefone/WhatsApp em destaque',
-]
+export const PROTOTYPE_DESIGN_RULES = [
+  'Evite o visual de template de IA: nada de gradientes roxos ou azuis genéricos, blobs decorativos, efeito de vidro (glassmorphism), sombras pesadas, cards idênticos em sequência, ícones como ilustrações e emojis.',
+  'Textos reais: use o nome, a cidade e o segmento do lead. Não escreva frases genéricas como "soluções inovadoras", "excelência", "bem-vindo" ou "o melhor do mercado".',
+  'Não invente depoimentos, números, prêmios ou avaliações. Se um dado não foi informado, omita a parte correspondente em vez de criar.',
+  'Tipografia: títulos grandes com peso e espaçamento de linha definidos, hierarquia clara e medida de linha entre 60 e 75 caracteres.',
+  'Espaçamento: ritmo visual variado entre seções; não aplique o mesmo padding em todas.',
+  'Movimento: apenas CSS com transform e opacity, com entrada suave; desligue tudo em prefers-reduced-motion.',
+  'Acessibilidade: contraste mínimo AA, foco visível e texto alternativo em imagens.',
+].join(' ')
 
 function hash(input: string): number {
   let h = 2166136261
@@ -72,9 +88,7 @@ export function pickPrototypeVariant(seed: { id: number; name: string }): Protot
   return {
     palette: PALETTES[h % PALETTES.length],
     fonts: FONT_PAIRS[Math.floor(h / 7) % FONT_PAIRS.length],
-    hero: HEROES[Math.floor(h / 53) % HEROES.length],
-    cards: CARDS[Math.floor(h / 211) % CARDS.length],
-    navigation: NAVS[Math.floor(h / 997) % NAVS.length],
+    layout: LAYOUTS[Math.floor(h / 3089) % LAYOUTS.length],
   }
 }
 
@@ -82,8 +96,6 @@ export function describeVariant(v: PrototypeVariant): string {
   return [
     `Paleta "${v.palette.name}": primária ${v.palette.primary}, destaque ${v.palette.accent}, fundo ${v.palette.background}, texto ${v.palette.text}.`,
     `Fontes do Google Fonts: títulos ${v.fonts.heading}, texto ${v.fonts.body}.`,
-    `Hero: ${v.hero}.`,
-    `Seção de serviços: ${v.cards}.`,
-    `Navegação: ${v.navigation}.`,
+    `Composição obrigatória "${v.layout.name}": ${v.layout.brief}`,
   ].join(' ')
 }
