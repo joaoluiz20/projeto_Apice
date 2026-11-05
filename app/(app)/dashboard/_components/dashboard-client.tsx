@@ -97,10 +97,10 @@ export function DashboardClient() {
         <div className="h-10 w-64 bg-secondary rounded animate-pulse" />
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 bg-card rounded-xl animate-pulse" />
+            <div key={i} className="h-28 rounded-xl border border-border shimmer" />
           ))}
         </div>
-        <div className="h-64 bg-card rounded-xl animate-pulse" />
+        <div className="h-64 rounded-xl border border-border shimmer" />
       </div>
     )
   }
@@ -130,8 +130,9 @@ export function DashboardClient() {
             key={card.key}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-shadow"
+            whileHover={{ y: -3, transition: { duration: 0.2, delay: 0 } }}
+            transition={{ delay: i * 0.1, duration: 0.4, ease: 'easeOut' }}
+            className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-[box-shadow,border-color]"
           >
             <div className="flex items-center justify-between mb-4">
               <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{card.label}</span>
@@ -181,9 +182,14 @@ export function DashboardClient() {
             {(stats?.recentLeads ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">Nenhum lead encontrado. Inicie uma busca!</p>
             ) : (
-              (stats?.recentLeads ?? []).map((lead: any) => (
-                <Link
+              (stats?.recentLeads ?? []).map((lead: any, i: number) => (
+                <motion.div
                   key={lead?.id}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.45 + i * 0.05, duration: 0.3, ease: 'easeOut' }}
+                >
+                <Link
                   href={`/leads/${lead?.id}`}
                   className="flex items-center justify-between p-3 rounded-lg hover:bg-secondary/50 transition-colors group"
                 >
@@ -198,6 +204,7 @@ export function DashboardClient() {
                     {getStatusBadge(lead?.status ?? 'pending')}
                   </div>
                 </Link>
+                </motion.div>
               ))
             )}
           </div>

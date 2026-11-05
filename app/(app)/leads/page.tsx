@@ -261,7 +261,7 @@ export default function LeadsPage() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-36 bg-card rounded-xl animate-pulse" />
+            <div key={i} className="h-36 rounded-xl border border-border shimmer" />
           ))}
         </div>
       ) : filteredLeads.length === 0 ? (
@@ -279,7 +279,8 @@ export default function LeadsPage() {
               key={lead?.id ?? i}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.03 }}
+              whileHover={{ y: -2 }}
+              transition={{ delay: Math.min(i, 12) * 0.03, duration: 0.3, ease: 'easeOut' }}
             >
               <Link
                 href={`/leads/${lead?.id}`}

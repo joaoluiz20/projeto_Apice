@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
+import { motion } from 'framer-motion'
 import {
   LayoutDashboard,
   Search,
@@ -83,13 +84,26 @@ export function AppSidebar() {
                   onClick={() => setMobileOpen(false)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-fast',
+                    'relative isolate flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-fast',
                     isActive
-                      ? 'bg-primary/10 text-primary'
+                      ? 'text-primary'
                       : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
                   )}
                 >
-                  {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-primary" />}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 -z-10 rounded-lg bg-primary/10"
+                      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                    />
+                  )}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-bar"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-primary"
+                      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                    />
+                  )}
                   <item.icon className="w-4 h-4 shrink-0" />
                   {item.label}
                 </Link>

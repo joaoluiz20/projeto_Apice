@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Zap, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { motion } from 'framer-motion'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -35,7 +36,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-md">
+    <motion.div
+      className="w-full max-w-md"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="text-center mb-8">
         <div className="w-14 h-14 rounded-xl bg-primary mx-auto mb-4 flex items-center justify-center">
           <Zap className="w-8 h-8 text-primary-foreground" />
@@ -89,6 +95,6 @@ export default function LoginPage() {
           <Link href="/signup" className="text-primary hover:underline">Criar conta</Link>
         </p>
       </div>
-    </div>
+    </motion.div>
   )
 }
