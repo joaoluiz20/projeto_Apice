@@ -3,12 +3,8 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
+import { jobs } from '@/lib/search-jobs'
 /*import { generateDemoLeads } from '@/lib/demo-leads' */
-
-// In-memory job tracking
-const jobs = new Map<string, { ownerId: string; progress: number; messages: string[]; leadIds: number[]; done: boolean; error?: string }>()
-
-export { jobs }
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser()

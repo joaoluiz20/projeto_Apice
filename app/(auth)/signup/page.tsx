@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Zap, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { validateEmail } from '@/lib/email'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -13,9 +14,52 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [code, setCode] = useState('')
+  const [sendingCode, setSendingCode] = useState(false)
+  const [codeSent, setCodeSent] = useState(false)
+
+  const handleSendCode = async () => {
+    const emailError = validateEmail(email)
+    if (emailError) {
+      toast.error(emailError)
+      return
+    }
+    setSendingCode(true)
+    try {
+      const res = await fetch('/api/signup/code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        toast.error(data?.error || 'Não foi possível enviar o código')
+        return
+      }
+      setCodeSent(true)
+      toast.success('Código enviado. Confira sua caixa de entrada e o spam.')
+    } catch {
+      toast.error('Não foi possível enviar o código')
+    } finally {
+      setSendingCode(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const emailError = validateEmail(email)
+    if (emailError) {
+      toast.error(emailError)
+      return
+    }
+    if (!codeSent) {
+      toast.error('Envie o código para o seu email antes de criar a conta')
+      return
+    }
+    if (!/^\d{6}$/.test(code)) {
+      toast.error('Informe o código de 6 dígitos')
+      return
+    }
     if (password.length < 6) {
       toast.error('A senha deve ter pelo menos 6 caracteres')
       return
@@ -25,7 +69,7 @@ export default function SignupPage() {
       const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name }),
+        body: JSON.stringify({ email, password, name, code }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -85,7 +129,33 @@ export default function SignupPage() {
                 required
               />
             </div>
+            <button
+              type="button"
+              onClick={handleSendCode}
+              disabled={sendingCode || !email}
+              className="mt-2 w-full py-2 border border-border rounded-lg text-sm font-medium hover:bg-secondary transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {sendingCode ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              {codeSent ? 'Reenviar código' : 'Enviar código para este email'}
+            </button>
           </div>
+          {codeSent && (
+            <div>
+              <label className="text-sm font-medium mb-1.5 block">Código de verificação</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                className="w-full px-4 py-2.5 bg-secondary rounded-lg border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm font-mono tracking-[0.4em]"
+                placeholder="000000"
+                required
+              />
+              <p className="mt-1.5 text-xs text-muted-foreground">Digite os 6 dígitos enviados para {email}. Válido por 10 minutos.</p>
+            </div>
+          )}
           <div>
             <label className="text-sm font-medium mb-1.5 block">Senha</label>
             <div className="relative">

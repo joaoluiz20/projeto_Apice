@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/db'
+import { validateEmail } from '@/lib/email'
 
 // Primeiro acesso: enquanto não existir nenhum administrador, cria a conta admin.
 export async function GET() {
@@ -25,6 +26,10 @@ export async function POST(request: NextRequest) {
 
     if (!email || !password) {
       return NextResponse.json({ error: 'Email e senha são obrigatórios' }, { status: 400 })
+    }
+    const emailError = validateEmail(email)
+    if (emailError) {
+      return NextResponse.json({ error: emailError }, { status: 400 })
     }
     if (password.length < 8) {
       return NextResponse.json({ error: 'A senha precisa ter pelo menos 8 caracteres' }, { status: 400 })

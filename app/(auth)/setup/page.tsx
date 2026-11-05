@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
+import { validateEmail } from '@/lib/email'
 
 export default function SetupPage() {
   const router = useRouter()
@@ -27,6 +28,11 @@ export default function SetupPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const emailError = validateEmail(email)
+    if (emailError) {
+      toast.error(emailError)
+      return
+    }
     setSaving(true)
     try {
       const res = await fetch('/api/admin/setup', {
