@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Zap, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
 
@@ -35,64 +34,73 @@ export default function LoginPage() {
     }
   }
 
+  const field =
+    'mt-2 w-full border-0 border-b border-border bg-transparent px-0 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-0 transition-colors'
+
   return (
     <motion.div
-      className="w-full max-w-md"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-lg border border-border bg-card md:grid-cols-5"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
     >
-      <div className="text-center mb-8">
-        <div className="w-14 h-14 rounded-xl bg-primary mx-auto mb-4 flex items-center justify-center">
-          <Zap className="w-8 h-8 text-primary-foreground" />
+      {/* Painel de marca */}
+      <aside className="hidden md:flex md:col-span-2 flex-col justify-between bg-primary p-10 text-primary-foreground">
+        <span className="font-display text-sm font-bold uppercase tracking-[0.18em]">Apice</span>
+        <div>
+          <p className="font-display text-2xl font-bold leading-tight tracking-tight">
+            Prospecção com critério, do primeiro contato ao fechamento.
+          </p>
         </div>
-        <h1 className="font-display text-2xl font-bold tracking-tight">Entrar na sua conta</h1>
-        <p className="text-sm text-muted-foreground mt-1.5">Projeto APICE · Prospecção comercial</p>
-      </div>
+        <p className="text-[11px] uppercase tracking-[0.14em] opacity-70">Uso interno</p>
+      </aside>
 
-      <div className="bg-card rounded-xl p-6 shadow-md border border-border">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="text-sm font-medium mb-1.5 block">Email</label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-secondary rounded-lg border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                placeholder="seu@email.com"
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-1.5 block">Senha</label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-secondary rounded-lg border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-          </div>
+      {/* Formulário */}
+      <div className="md:col-span-3 p-8 sm:p-12">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground md:hidden">Apice</p>
+        <h1 className="font-display mt-2 text-2xl font-bold tracking-tight md:mt-0">Entrar</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Use o email e a senha da sua conta.</p>
+
+        <form onSubmit={handleSubmit} className="mt-10 space-y-8">
+          <label className="block">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={field}
+              placeholder="voce@empresa.com"
+              required
+            />
+          </label>
+          <label className="block">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Senha</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={field}
+              placeholder="••••••••"
+              required
+            />
+          </label>
+
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full rounded-md bg-primary py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            Entrar
-            {!loading && <ArrowRight className="w-4 h-4" />}
+            {loading ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
-        <p className="text-center text-sm text-muted-foreground mt-4">
-          Não tem uma conta?{' '}
-          <Link href="/signup" className="text-primary hover:underline">Criar conta</Link>
+
+        <p className="mt-8 text-sm text-muted-foreground">
+          Sem conta?{' '}
+          <Link href="/signup" className="text-foreground underline underline-offset-4 decoration-border hover:decoration-primary transition-colors">
+            Criar acesso
+          </Link>
         </p>
       </div>
     </motion.div>

@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen bg-background">
       <AppSidebar />
-      <main className="md:ml-64 min-h-screen">
+      <main className="md:ml-60 min-h-screen">
         <div className="p-4 md:p-8 max-w-[1200px] mx-auto">
           <PageTransition>{children}</PageTransition>
         </div>
