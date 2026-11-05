@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Settings, Key, MessageCircle, User, Briefcase, Save,
+  Settings, MessageCircle, User, Briefcase, Save,
   Loader2, CheckCircle, TestTube,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -127,26 +127,6 @@ export default function SettingsPage() {
           Salvar
         </button>
       </div>
-
-      {/* Integrations */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
-        <h2 className="font-semibold text-sm flex items-center gap-2 mb-4">
-          <Key className="w-4 h-4 text-primary" /> Integrações
-        </h2>
-        <div className="space-y-4">
-          <div>
-            <label className="text-sm font-medium mb-1.5 block">SerpAPI Key (Busca Google Maps)</label>
-            <input
-              type="password"
-              value={settings?.serpapi_key ?? ''}
-              onChange={(e) => updateSetting('serpapi_key', e.target.value)}
-              className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              placeholder="Deixe vazio para modo demonstração"
-            />
-            <p className="text-xs text-muted-foreground mt-1">Obtenha em serpapi.com. Sem a chave, o sistema gera leads de demonstração.</p>
-          </div>
-        </div>
-      </motion.div>
 
       {/* WhatsApp */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
