@@ -107,7 +107,13 @@ export function AppSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         {/* Footer */}
         <div className="px-6 py-5 border-t border-border">
           <button
-            onClick={() => signOut({ redirectTo: '/login' })}
+            onClick={async () => {
+              try {
+                await signOut({ redirect: false })
+              } finally {
+                window.location.assign('/login')
+              }
+            }}
             className="group flex w-full items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Sair da conta
