@@ -4,8 +4,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { validateEmail } from '@/lib/email'
 import bcrypt from 'bcryptjs'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 export async function POST(request: NextRequest) {
+  // Evita criação de contas em massa: 5 cadastros por IP por hora.
+  const rl = checkRateLimit(`signup:${getClientIp(request)}`, 5, 60 * 60 * 1000)
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Muitos cadastros deste endereço. Tente novamente mais tarde.' },
+      { status: 429 },
+    )
+  }
+
   try {
     const body = await request.json()
     const { password, name } = body ?? {}

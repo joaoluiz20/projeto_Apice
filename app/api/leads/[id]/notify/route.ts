@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function POST(
   request: NextRequest,
@@ -10,6 +11,18 @@ export async function POST(
 ) {
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+
+  // A notificação dispara o webhook de WhatsApp: 20 por usuário por hora (evita spam).
+  if (!user.isAdmin) {
+    const rl = checkRateLimit(`notify:${user.id}`, 20, 60 * 60 * 1000)
+    if (!rl.allowed) {
+      const minutos = Math.ceil(rl.retryAfterSec / 60)
+      return NextResponse.json(
+        { error: `Limite de 20 notificações por hora atingido. Tente novamente em ${minutos} min.` },
+        { status: 429 },
+      )
+    }
+  }
 
   const { id } = await params
   const leadId = parseInt(id, 10)

@@ -5,7 +5,12 @@ import { auth } from '@/auth'
 import { prisma } from '@/lib/db'
 import { getSessionUser } from '@/lib/authz'
 
-const ADMIN_ONLY_KEYS = ['serpapi_key']
+const ADMIN_ONLY_KEYS = ['serpapi_key', 'whatsapp_webhook_url', 'whatsapp_webhook_token', 'whatsapp_dest_number']
+
+// Chaves que existem no app; qualquer outra enviada é ignorada.
+const ALLOWED_KEYS = [...ADMIN_ONLY_KEYS, 'profile_name', 'profile_company', 'profile_whatsapp', 'services']
+
+const MAX_VALUE_LENGTH = 2000
 
 export async function GET() {
   const session = await auth()
@@ -32,7 +37,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const entries = Object.entries(body ?? {})
+    const entries = Object.entries(body ?? {}).filter(
+      ([key, value]) => ALLOWED_KEYS.includes(key) && typeof value === 'string' && value.length <= MAX_VALUE_LENGTH,
+    )
     for (const [key, value] of entries) {
       if (!user?.isAdmin && ADMIN_ONLY_KEYS.includes(key)) continue
       await prisma.setting.upsert({

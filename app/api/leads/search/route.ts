@@ -3,26 +3,73 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
-import { jobs } from '@/lib/search-jobs'
+import { jobs, purgeOldJobs } from '@/lib/search-jobs'
+import { checkRateLimit } from '@/lib/rate-limit'
 /*import { generateDemoLeads } from '@/lib/demo-leads' */
+
+// Limites por usuário para proteger os créditos da SerpAPI e o custo do app.
+const MAX_RESULTS_PER_SEARCH = 20 // máximo de leads por busca (SerpAPI aceita até ~20)
+const SEARCHES_PER_HOUR = 10 // buscas por usuário por hora
+const DAILY_LEAD_LIMIT = 300 // leads coletados por usuário por dia
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
   try {
-    const body = await request.json()
-    const { city, state, segment, keyword, limit = 10 } = body ?? {}
+    const body = await request.json().catch(() => null)
+    const { city, state, segment, keyword } = body ?? {}
 
-    if (!city || !state || !segment) {
+    // Sanitiza entradas: remove espaços e limita o tamanho.
+    const clean = (v: unknown, max: number) =>
+      typeof v === 'string' ? v.trim().slice(0, max) : ''
+    const cityClean = clean(city, 120)
+    const stateClean = clean(state, 60)
+    const segmentClean = clean(segment, 120)
+    const keywordClean = clean(keyword, 120)
+
+    if (!cityClean || !stateClean || !segmentClean) {
       return NextResponse.json({ error: 'Cidade, estado e segmento são obrigatórios' }, { status: 400 })
     }
 
+    // Quantidade pedida fica entre 1 e 20 para não estourar créditos da SerpAPI.
+    const requested = parseInt(String(body?.limit ?? 10), 10)
+    let maxResults = Number.isFinite(requested) ? requested : 10
+    maxResults = Math.min(Math.max(maxResults, 1), MAX_RESULTS_PER_SEARCH)
+
+    // Limites por usuário (administrador não tem limite).
+    if (!user.isAdmin) {
+      const perHour = checkRateLimit(`search:${user.id}`, SEARCHES_PER_HOUR, 60 * 60 * 1000)
+      if (!perHour.allowed) {
+        const minutos = Math.ceil(perHour.retryAfterSec / 60)
+        return NextResponse.json(
+          { error: `Você atingiu o limite de ${SEARCHES_PER_HOUR} buscas por hora. Tente novamente em ${minutos} min.` },
+          { status: 429 },
+        )
+      }
+
+      // Teto diário medido no banco (sobrevive a reinícios do servidor).
+      const startOfDay = new Date()
+      startOfDay.setHours(0, 0, 0, 0)
+      const collectedToday = await prisma.lead.count({
+        where: { userId: user.id, createdAt: { gte: startOfDay } },
+      })
+      if (collectedToday >= DAILY_LEAD_LIMIT) {
+        return NextResponse.json(
+          { error: `Você atingiu o limite diário de ${DAILY_LEAD_LIMIT} leads. O contador zera à meia-noite.` },
+          { status: 429 },
+        )
+      }
+      // Não deixa esta busca passar do teto diário.
+      maxResults = Math.min(maxResults, DAILY_LEAD_LIMIT - collectedToday)
+    }
+
+    purgeOldJobs()
     const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    jobs.set(jobId, { ownerId: user.id, progress: 0, messages: ['Iniciando prospecção...'], leadIds: [], done: false })
+    jobs.set(jobId, { ownerId: user.id, startedAt: Date.now(), progress: 0, messages: ['Iniciando prospecção...'], leadIds: [], done: false })
 
     // Process in background
-    processSearchJob(jobId, city, state, segment, keyword, limit, user.id).catch((err: any) => {
+    processSearchJob(jobId, cityClean, stateClean, segmentClean, keywordClean || null, maxResults, user.id).catch((err: any) => {
       const job = jobs.get(jobId)
       if (job) {
         job.error = err?.message || 'Erro desconhecido'

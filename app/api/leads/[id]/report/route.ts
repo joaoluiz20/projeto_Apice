@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import type { Lead } from '@prisma/client'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
+import { checkRateLimit } from '@/lib/rate-limit'
 import { Block, buildReportPdf, ReportDocument, Section } from '@/lib/report-pdf'
 import { lookupCnpj, normalizeCnpj } from '@/lib/cnpj'
 import { InstagramScan, instagramHandle, scanInstagram, scanSite, SiteScan } from '@/lib/social-scan'
@@ -65,6 +66,15 @@ function instagramText(handle: string | null, ig: InstagramScan | null): string 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser()
   if (!user) return new NextResponse('Não autorizado', { status: 401 })
+
+  // O relatório faz consultas de CNPJ e varredura de site/Instagram: 20 por usuário por hora.
+  if (!user.isAdmin) {
+    const rl = checkRateLimit(`report:${user.id}`, 20, 60 * 60 * 1000)
+    if (!rl.allowed) {
+      const minutos = Math.ceil(rl.retryAfterSec / 60)
+      return new NextResponse(`Limite de 20 relatórios por hora atingido. Tente novamente em ${minutos} min.`, { status: 429 })
+    }
+  }
 
   const { id } = await params
   const leadId = parseInt(id, 10)

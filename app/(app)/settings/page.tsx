@@ -155,7 +155,8 @@ export default function SettingsPage() {
       </motion.div>
       )}
 
-      {/* WhatsApp */}
+      {/* WhatsApp (só admin: define para onde as notificações de leads vão) */}
+      {isAdmin && (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
         <h2 className="font-semibold text-sm flex items-center gap-2 mb-4">
           <MessageCircle className="w-4 h-4 text-green-400" /> WhatsApp
@@ -202,6 +203,7 @@ export default function SettingsPage() {
           <p className="text-xs text-muted-foreground">Sem webhook configurado, o sistema gera links wa.me como fallback.</p>
         </div>
       </motion.div>
+      )}
 
       {/* Profile */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-card rounded-xl border border-border p-6 shadow-sm">
