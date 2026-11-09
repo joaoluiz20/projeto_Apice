@@ -121,7 +121,9 @@ async function processSearchJob(jobId: string, city: string, state: string, segm
           job.done = true  
           return  
         }
-        rawLeads = places.map((p: any) => ({
+        // A SerpAPI (engine=google_maps) ignora o parâmetro `num` e devolve um
+        // pacote fixo (até ~20). Fatiamos aqui para respeitar a quantidade pedida.
+        rawLeads = places.slice(0, limit).map((p: any) => ({
           name: p?.title ?? 'Empresa',
           category: segment,
           city,

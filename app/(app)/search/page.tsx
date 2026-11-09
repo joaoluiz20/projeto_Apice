@@ -205,7 +205,7 @@ export default function SearchPage() {
                   className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   disabled={searching && !done}
                 >
-                  {[5, 10, 20, 50].map((n) => (
+                  {[5, 10, 15, 20].map((n) => (
                     <option key={n} value={n}>{n} leads</option>
                   ))}
                 </select>
