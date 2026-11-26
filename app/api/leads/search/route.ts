@@ -5,12 +5,12 @@ import { getSessionUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { jobs, purgeOldJobs } from '@/lib/search-jobs'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { getPlanUsage, getUserPlan } from '@/lib/plans'
 /*import { generateDemoLeads } from '@/lib/demo-leads' */
 
 // Limites por usuário para proteger os créditos da SerpAPI e o custo do app.
 const MAX_RESULTS_PER_SEARCH = 20 // máximo de leads por busca (SerpAPI aceita até ~20)
 const SEARCHES_PER_HOUR = 10 // buscas por usuário por hora
-const DAILY_LEAD_LIMIT = 300 // leads coletados por usuário por dia
 
 export async function POST(request: NextRequest) {
   const user = await getSessionUser()
@@ -48,20 +48,16 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      // Teto diário medido no banco (sobrevive a reinícios do servidor).
-      const startOfDay = new Date()
-      startOfDay.setHours(0, 0, 0, 0)
-      const collectedToday = await prisma.lead.count({
-        where: { userId: user.id, createdAt: { gte: startOfDay } },
-      })
-      if (collectedToday >= DAILY_LEAD_LIMIT) {
+      // Teto mensal do plano, medido no banco (sobrevive a reinícios do servidor).
+      const usage = await getPlanUsage(user.id, (await getUserPlan(user.id)).id)
+      if (usage.leadsLeft <= 0) {
         return NextResponse.json(
-          { error: `Você atingiu o limite diário de ${DAILY_LEAD_LIMIT} leads. O contador zera à meia-noite.` },
+          { error: `Você atingiu o limite de ${usage.plan.leadsPerMonth} leads do plano ${usage.plan.name} neste mês. Faça upgrade para continuar.` },
           { status: 429 },
         )
       }
-      // Não deixa esta busca passar do teto diário.
-      maxResults = Math.min(maxResults, DAILY_LEAD_LIMIT - collectedToday)
+      // Não deixa esta busca passar do teto mensal.
+      maxResults = Math.min(maxResults, usage.leadsLeft)
     }
 
     purgeOldJobs()

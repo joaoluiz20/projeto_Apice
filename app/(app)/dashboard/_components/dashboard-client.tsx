@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
 import { ArrowUpRight } from 'lucide-react'
+import { PlanBanner } from '../../_components/plan-banner'
 
 const StatusChart = dynamic(() => import('./status-chart'), { ssr: false, loading: () => <div className="h-full w-full shimmer rounded-md" /> })
 
@@ -117,6 +118,9 @@ export function DashboardClient() {
           <ArrowUpRight className="w-4 h-4" />
         </Link>
       </header>
+
+      {/* Banner do plano: aparece logo após o login */}
+      <PlanBanner />
 
       {/* Métricas em faixa única */}
       <section aria-label="Indicadores" className="grid grid-cols-2 md:grid-cols-5 border-y border-border">

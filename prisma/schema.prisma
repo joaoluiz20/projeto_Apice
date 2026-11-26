@@ -18,6 +18,8 @@ model User {
   accounts      Account[]
   sessions      Session[]
   role          String    @default("user")
+  plan          String    @default("free")
+  planRenewsAt  DateTime?
   leads         Lead[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

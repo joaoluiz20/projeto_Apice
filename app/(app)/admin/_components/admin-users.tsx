@@ -8,6 +8,7 @@ type AdminUser = {
   name: string | null
   email: string
   role: string
+  plan: string
   createdAt: string
   _count: { leads: number }
 }
@@ -48,6 +49,26 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
     }
   }
 
+  const changePlan = async (user: AdminUser, plan: string) => {
+    if (plan === user.plan) return
+    setSavingId(user.id)
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data?.error ?? 'Erro ao alterar plano')
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, plan: data.plan } : u)))
+      toast.success(`Plano de ${user.email} alterado para ${data.plan}`)
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao alterar plano')
+    } finally {
+      setSavingId(null)
+    }
+  }
+
   const admins = users.filter((u) => u.role === 'admin').length
 
   return (
@@ -79,6 +100,7 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
                   <th className="py-3 pr-4 font-medium num">Leads</th>
                   <th className="py-3 pr-4 font-medium">Cadastro</th>
                   <th className="py-3 font-medium">Papel</th>
+                  <th className="py-3 pl-4 font-medium">Plano</th>
                 </tr>
               </thead>
               <tbody>
@@ -105,6 +127,18 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
                         >
                           <option value="admin">Administrador</option>
                           <option value="user">Usuário</option>
+                        </select>
+                      </td>
+                      <td className="py-4 pl-4">
+                        <select
+                          value={u.plan ?? 'free'}
+                          disabled={savingId === u.id}
+                          onChange={(e) => changePlan(u, e.target.value)}
+                          className="rounded-md border border-border bg-secondary px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                        >
+                          <option value="free">Free</option>
+                          <option value="basic">Básico</option>
+                          <option value="pro">Pro</option>
                         </select>
                       </td>
                     </tr>

@@ -8,7 +8,7 @@ import {
   CheckCircle, XCircle, AlertTriangle, Lightbulb, Copy,
   ExternalLink, Download, Send, MessageSquare, Clock,
   Shield, Eye, Loader2, RefreshCw, Maximize2, FileText,
-  TrendingUp, Zap, BarChart3, Camera, Share2,
+  TrendingUp, Zap, BarChart3, Camera, Share2, Lock,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -79,6 +79,15 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   const [noteText, setNoteText] = useState('')
   const [actionLoading, setActionLoading] = useState('')
   const [fullscreenProto, setFullscreenProto] = useState(false)
+  const [canPro, setCanPro] = useState(false)
+
+  // PDF e criação de site são exclusivos do plano Pro (o servidor também valida).
+  useEffect(() => {
+    fetch('/api/plan')
+      .then((r) => r.json())
+      .then((d) => setCanPro(Boolean(d?.plan?.canPdf) || Boolean(d?.isAdmin)))
+      .catch(() => setCanPro(false))
+  }, [])
 
   const fetchLead = useCallback(async () => {
     try {
@@ -115,6 +124,10 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   }
 
   const handleReport = async () => {
+    if (!canPro) {
+      toast.error('O relatório em PDF é exclusivo do plano Pro.')
+      return
+    }
     try {
       const res = await fetch(`/api/leads/${leadId}/report`)
       if (!res.ok) {
@@ -135,12 +148,17 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   }
 
   const handleGenerate = async () => {
+    if (!canPro) {
+      toast.error('A criação de site é exclusiva do plano Pro.')
+      return
+    }
     setGenerating(true)
     setGenProgress(0)
     try {
       const res = await fetch(`/api/leads/${leadId}/generate`, { method: 'POST' })
       if (!res.ok || !res.body) {
-        toast.error('Erro ao gerar conteúdo')
+        const data = await res.json().catch(() => null)
+        toast.error(data?.error ?? 'Erro ao gerar conteúdo')
         setGenerating(false)
         return
       }
@@ -290,15 +308,19 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         )}
         <button
           onClick={handleGenerate}
-          disabled={generating}
+          disabled={generating || !canPro}
+          title={canPro ? undefined : 'Exclusivo do plano Pro'}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
         >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : canPro ? <Zap className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
           {generating ? `Gerando... ${genProgress}%` : 'Gerar Conteúdo IA'}
         </button>
         <button
           onClick={handleReport}
-          className="px-4 py-2 border rounded-lg text-sm font-medium hover:opacity-90">
+          disabled={!canPro}
+          title={canPro ? undefined : 'Exclusivo do plano Pro'}
+          className="px-4 py-2 border rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50">
+            {canPro ? <FileText className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             Relatório PDF
         </button>
         <button

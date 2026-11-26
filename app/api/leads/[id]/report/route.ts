@@ -5,6 +5,7 @@ import type { Lead } from '@prisma/client'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { getUserPlan } from '@/lib/plans'
 import { Block, buildReportPdf, ReportDocument, Section } from '@/lib/report-pdf'
 import { lookupCnpj, normalizeCnpj } from '@/lib/cnpj'
 import { InstagramScan, instagramHandle, scanInstagram, scanSite, SiteScan } from '@/lib/social-scan'
@@ -69,6 +70,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   // O relatório faz consultas de CNPJ e varredura de site/Instagram: 20 por usuário por hora.
   if (!user.isAdmin) {
+    const plan = await getUserPlan(user.id)
+    if (!plan.canPdf) {
+      return new NextResponse(`O relatório em PDF é exclusivo do plano Pro. Faça upgrade para liberar.`, { status: 403 })
+    }
     const rl = checkRateLimit(`report:${user.id}`, 20, 60 * 60 * 1000)
     if (!rl.allowed) {
       const minutos = Math.ceil(rl.retryAfterSec / 60)

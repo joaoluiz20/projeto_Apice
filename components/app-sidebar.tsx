@@ -9,6 +9,7 @@ import {
   Search,
   Users,
   Settings,
+  CreditCard,
   LogOut,
   Menu,
   X,
@@ -21,6 +22,7 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/search', label: 'Nova Busca', icon: Search },
   { href: '/leads', label: 'Leads', icon: Users },
+  { href: '/plans', label: 'Planos', icon: CreditCard },
   { href: '/settings', label: 'Configurações', icon: Settings },
 ]
 

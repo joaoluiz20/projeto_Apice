@@ -6,6 +6,7 @@ import { prisma } from '@/lib/db'
 import { SEGMENTS_CONFIG } from '@/lib/demo-leads'
 import { PROTOTYPE_DESIGN_RULES, describeVariant, pickPrototypeVariant } from '@/lib/prototype-variant'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { getUserPlan } from '@/lib/plans'
 
 export async function POST(
   request: NextRequest,
@@ -18,6 +19,13 @@ export async function POST(
 
   // A geração usa LLM: 40 por usuário por hora (admin sem limite).
   if (!user.isAdmin) {
+    const plan = await getUserPlan(user.id)
+    if (!plan.canSite) {
+      return new Response(
+        JSON.stringify({ error: 'A criação de site é exclusiva do plano Pro. Faça upgrade para liberar.' }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } },
+      )
+    }
     const rl = checkRateLimit(`generate:${user.id}`, 40, 60 * 60 * 1000)
     if (!rl.allowed) {
       const minutos = Math.ceil(rl.retryAfterSec / 60)

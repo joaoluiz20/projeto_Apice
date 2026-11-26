@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { getPlanUsage, getUserPlan } from '@/lib/plans'
 
 export async function POST(
   request: NextRequest,
@@ -19,6 +20,15 @@ export async function POST(
       const minutos = Math.ceil(rl.retryAfterSec / 60)
       return NextResponse.json(
         { error: `Limite de 40 análises por hora atingido. Tente novamente em ${minutos} min.` },
+        { status: 429 },
+      )
+    }
+
+    // Teto mensal de análises do plano.
+    const usage = await getPlanUsage(user.id, (await getUserPlan(user.id)).id)
+    if (usage.analysesLeft <= 0) {
+      return NextResponse.json(
+        { error: `Você atingiu o limite de ${usage.plan.analysesPerMonth} análises do plano ${usage.plan.name} neste mês. Faça upgrade para continuar.` },
         { status: 429 },
       )
     }
