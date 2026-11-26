@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { UpgradeDialog } from '../../../_components/upgrade-dialog'
 
 interface LeadDetailProps {
   leadId: string
@@ -80,6 +81,8 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   const [actionLoading, setActionLoading] = useState('')
   const [fullscreenProto, setFullscreenProto] = useState(false)
   const [canPro, setCanPro] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [upgradeMessage, setUpgradeMessage] = useState('')
 
   // PDF e criação de site são exclusivos do plano Pro (o servidor também valida).
   useEffect(() => {
@@ -113,6 +116,9 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
       if (res.ok) {
         toast.success(`Análise concluída! Score: ${data?.score}/100`)
         fetchLead()
+      } else if (data?.code === 'plan_limit') {
+        setUpgradeMessage(data?.error ?? '')
+        setUpgradeOpen(true)
       } else {
         toast.error(data?.error ?? 'Erro na análise')
       }
@@ -125,7 +131,8 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
 
   const handleReport = async () => {
     if (!canPro) {
-      toast.error('O relatório em PDF é exclusivo do plano Pro.')
+      setUpgradeMessage('O relatório em PDF é exclusivo do plano Pro.')
+      setUpgradeOpen(true)
       return
     }
     try {
@@ -149,7 +156,8 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
 
   const handleGenerate = async () => {
     if (!canPro) {
-      toast.error('A criação de site é exclusiva do plano Pro.')
+      setUpgradeMessage('A criação de site é exclusiva do plano Pro.')
+      setUpgradeOpen(true)
       return
     }
     setGenerating(true)
@@ -673,6 +681,12 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           </div>
         )}
       </motion.div>
+
+      <UpgradeDialog
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        description={upgradeMessage || undefined}
+      />
     </div>
   )
 }

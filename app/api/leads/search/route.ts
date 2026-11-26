@@ -52,7 +52,10 @@ export async function POST(request: NextRequest) {
       const usage = await getPlanUsage(user.id, (await getUserPlan(user.id)).id)
       if (usage.leadsLeft <= 0) {
         return NextResponse.json(
-          { error: `Você atingiu o limite de ${usage.plan.leadsPerMonth} leads do plano ${usage.plan.name} neste mês. Faça upgrade para continuar.` },
+          {
+            error: `Você atingiu o limite de ${usage.plan.leadsPerMonth} leads do plano ${usage.plan.name} neste mês. Faça upgrade para continuar.`,
+            code: 'plan_limit',
+          },
           { status: 429 },
         )
       }

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { BRAZILIAN_STATES } from '@/lib/demo-leads'
+import { UpgradeDialog } from '../_components/upgrade-dialog'
 
 const SEGMENTS = [
   'Dentistas','Clínicas','Restaurantes','Imobiliárias','Academias',
@@ -29,6 +30,8 @@ export default function SearchPage() {
   const [progress, setProgress] = useState(0)
   const [messages, setMessages] = useState<string[]>([])
   const [done, setDone] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const [upgradeMessage, setUpgradeMessage] = useState('')
   const logRef = useRef<HTMLDivElement>(null)
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -52,7 +55,13 @@ export default function SearchPage() {
       })
       const data = await res.json()
       if (!res.ok) {
-        toast.error(data?.error ?? 'Erro ao iniciar busca')
+        // Limite do plano: abre a janela de upgrade em vez de só avisar.
+        if (data?.code === 'plan_limit') {
+          setUpgradeMessage(data?.error ?? '')
+          setUpgradeOpen(true)
+        } else {
+          toast.error(data?.error ?? 'Erro ao iniciar busca')
+        }
         setSearching(false)
         return
       }
@@ -279,6 +288,12 @@ export default function SearchPage() {
           </div>
         </motion.div>
       </div>
+
+      <UpgradeDialog
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        description={upgradeMessage || undefined}
+      />
     </div>
   )
 }

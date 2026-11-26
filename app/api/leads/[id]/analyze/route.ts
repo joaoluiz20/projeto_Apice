@@ -28,7 +28,10 @@ export async function POST(
     const usage = await getPlanUsage(user.id, (await getUserPlan(user.id)).id)
     if (usage.analysesLeft <= 0) {
       return NextResponse.json(
-        { error: `Você atingiu o limite de ${usage.plan.analysesPerMonth} análises do plano ${usage.plan.name} neste mês. Faça upgrade para continuar.` },
+        {
+          error: `Você atingiu o limite de ${usage.plan.analysesPerMonth} análises do plano ${usage.plan.name} neste mês. Faça upgrade para continuar.`,
+          code: 'plan_limit',
+        },
         { status: 429 },
       )
     }
