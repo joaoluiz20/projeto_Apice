@@ -14,6 +14,7 @@ type PlanInfo = {
     analysesPerMonth: number
     canPdf: boolean
     canSite: boolean
+    canWhatsapp: boolean
   }
   leadsUsed: number
   analysesUsed: number
@@ -76,8 +77,10 @@ export function PlanBanner() {
               : exhausted
                 ? 'Limite do mês atingido. Faça upgrade para continuar.'
                 : isPro
-                  ? 'PDF e criação de site liberados.'
-                  : 'PDF e criação de site estão no plano Pro.'}
+                  ? 'PDF, criação de site e WhatsApp liberados.'
+                  : info.plan.canWhatsapp
+                    ? 'WhatsApp liberado. PDF e criação de site estão no plano Pro.'
+                    : 'WhatsApp, PDF e criação de site não estão incluídos no Free.'}
           </p>
         </div>
 

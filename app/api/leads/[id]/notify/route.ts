@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionUser, leadScope } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { getUserPlan } from '@/lib/plans'
 
 export async function POST(
   request: NextRequest,
@@ -12,8 +13,20 @@ export async function POST(
   const user = await getSessionUser()
   if (!user) return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
 
-  // A notificação dispara o webhook de WhatsApp: 20 por usuário por hora (evita spam).
+  // Envio por WhatsApp não está disponível no plano Free.
   if (!user.isAdmin) {
+    const plan = await getUserPlan(user.id)
+    if (!plan.canWhatsapp) {
+      return NextResponse.json(
+        {
+          error: 'O envio por WhatsApp está disponível a partir do plano Básico. Faça upgrade para liberar.',
+          code: 'plan_limit',
+        },
+        { status: 403 },
+      )
+    }
+
+    // A notificação dispara o webhook de WhatsApp: 20 por usuário por hora (evita spam).
     const rl = checkRateLimit(`notify:${user.id}`, 20, 60 * 60 * 1000)
     if (!rl.allowed) {
       const minutos = Math.ceil(rl.retryAfterSec / 60)

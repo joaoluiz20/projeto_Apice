@@ -12,6 +12,7 @@ export type Plan = {
   analysesPerMonth: number
   canPdf: boolean
   canSite: boolean
+  canWhatsapp: boolean
   features: string[]
   /** Classes do topo do cartão (cor de destaque de cada plano). */
   accent: string
@@ -30,11 +31,11 @@ export const PLANS: Plan[] = [
     analysesPerMonth: 2,
     canPdf: false,
     canSite: false,
+    canWhatsapp: false,
     features: [
       '10 leads por mês',
       '2 análises por mês',
       'Dashboard e gestão de leads',
-      'Notificação por WhatsApp',
     ],
     accent: 'bg-secondary',
     accentText: 'text-foreground',
@@ -49,6 +50,7 @@ export const PLANS: Plan[] = [
     analysesPerMonth: 50,
     canPdf: false,
     canSite: false,
+    canWhatsapp: true,
     features: [
       '100 leads por mês',
       '50 análises por mês',
@@ -69,6 +71,7 @@ export const PLANS: Plan[] = [
     analysesPerMonth: 150,
     canPdf: true,
     canSite: true,
+    canWhatsapp: true,
     features: [
       '300 leads por mês',
       '150 análises por mês',

@@ -44,6 +44,7 @@ export function UpgradeDialog({ open, onOpenChange, title, description }: Props)
                 <p className="text-sm font-medium">{plan.name}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {plan.leadsPerMonth} leads · {plan.analysesPerMonth} análises
+                  {plan.canWhatsapp ? ' · WhatsApp' : ''}
                   {plan.canPdf ? ' · PDF e site' : ''}
                 </p>
               </div>

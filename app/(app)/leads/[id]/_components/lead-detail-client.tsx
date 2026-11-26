@@ -82,15 +82,24 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   const [actionLoading, setActionLoading] = useState('')
   const [fullscreenProto, setFullscreenProto] = useState(false)
   const [canPro, setCanPro] = useState(false)
+  const [canWhatsapp, setCanWhatsapp] = useState(false)
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [upgradeMessage, setUpgradeMessage] = useState('')
 
-  // PDF e criação de site são exclusivos do plano Pro (o servidor também valida).
+  // PDF e criação de site são exclusivos do plano Pro; WhatsApp a partir do Básico.
+  // O servidor valida as mesmas regras.
   useEffect(() => {
     fetch('/api/plan')
       .then((r) => r.json())
-      .then((d) => setCanPro(Boolean(d?.plan?.canPdf) || Boolean(d?.isAdmin)))
-      .catch(() => setCanPro(false))
+      .then((d) => {
+        const admin = Boolean(d?.isAdmin)
+        setCanPro(Boolean(d?.plan?.canPdf) || admin)
+        setCanWhatsapp(Boolean(d?.plan?.canWhatsapp) || admin)
+      })
+      .catch(() => {
+        setCanPro(false)
+        setCanWhatsapp(false)
+      })
   }, [])
 
   const fetchLead = useCallback(async () => {
@@ -211,6 +220,11 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   }
 
   const handleAction = async (action: string) => {
+    if (action === 'notify' && !canWhatsapp) {
+      setUpgradeMessage('O envio por WhatsApp está disponível a partir do plano Básico.')
+      setUpgradeOpen(true)
+      return
+    }
     setActionLoading(action)
     try {
       const res = await fetch(`/api/leads/${leadId}/${action}`, { method: 'POST' })
@@ -221,6 +235,9 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         }
         toast.success(action === 'approve' ? 'Lead aprovado!' : action === 'reject' ? 'Lead rejeitado' : 'Notificação enviada!')
         fetchLead()
+      } else if (data?.code === 'plan_limit') {
+        setUpgradeMessage(data?.error ?? '')
+        setUpgradeOpen(true)
       } else {
         toast.error(data?.error ?? 'Erro')
       }
@@ -322,7 +339,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         )}
         <button
           onClick={handleGenerate}
-          disabled={generating || !canPro}
+          disabled={generating}
           title={canPro ? undefined : 'Exclusivo do plano Pro'}
           className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
         >
@@ -331,7 +348,6 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         </button>
         <button
           onClick={handleReport}
-          disabled={!canPro}
           title={canPro ? undefined : 'Exclusivo do plano Pro'}
           className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
         >
@@ -355,9 +371,10 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         <button
           onClick={() => handleAction('notify')}
           disabled={actionLoading === 'notify'}
+          title={canWhatsapp ? undefined : 'Disponível a partir do plano Básico'}
           className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
         >
-          <Send className="h-4 w-4" /> Notificar
+          {canWhatsapp ? <Send className="h-4 w-4" /> : <Lock className="h-4 w-4" />} Notificar
         </button>
       </div>
 
