@@ -18,10 +18,9 @@ export default async function PlansPage() {
   return (
     <div className="space-y-10">
       <header>
-        <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Assinatura</p>
-        <h1 className="font-display mt-2 text-3xl font-bold tracking-tight md:text-4xl">Planos</h1>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          Escolha o plano conforme o seu volume de prospecção. Os limites de leads e análises zeram todo mês.
+        <h1 className="font-display text-2xl font-semibold tracking-tight md:text-[28px]">Planos</h1>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          Escolha o plano conforme o seu volume de prospecção. Leads e análises zeram no primeiro dia de cada mês.
         </p>
       </header>
 

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { cn } from '@/lib/utils'
 import { UpgradeDialog } from '../../../_components/upgrade-dialog'
 
 interface LeadDetailProps {
@@ -19,25 +20,25 @@ interface LeadDetailProps {
 }
 
 function getScoreColor(score: number) {
-  if (score >= 70) return 'text-green-400'
-  if (score >= 40) return 'text-yellow-400'
-  return 'text-red-400'
+  if (score >= 70) return 'text-success'
+  if (score >= 40) return 'text-warning'
+  return 'text-destructive'
 }
 
 function getScoreBg(score: number) {
-  if (score >= 70) return 'bg-green-500'
-  if (score >= 40) return 'bg-yellow-500'
-  return 'bg-red-500'
+  if (score >= 70) return 'bg-success'
+  if (score >= 40) return 'bg-warning'
+  return 'bg-destructive'
 }
 
 function getStatusBadge(status: string) {
   const styles: Record<string, string> = {
-    pending: 'bg-yellow-500/15 text-yellow-400',
-    analyzing: 'bg-blue-500/15 text-blue-400',
-    analyzed: 'bg-blue-500/15 text-blue-400',
-    notified: 'bg-purple-500/15 text-purple-400',
-    approved: 'bg-green-500/15 text-green-400',
-    rejected: 'bg-red-500/15 text-red-400',
+    pending: 'bg-[hsl(var(--warning)/0.12)] text-warning',
+    analyzing: 'bg-[hsl(var(--primary)/0.12)] text-primary',
+    analyzed: 'bg-secondary text-muted-foreground',
+    notified: 'bg-[hsl(var(--chart-4)/0.12)] text-[hsl(var(--chart-4))]',
+    approved: 'bg-[hsl(var(--success)/0.12)] text-success',
+    rejected: 'bg-[hsl(var(--destructive)/0.12)] text-destructive',
   }
   const labels: Record<string, string> = {
     pending: 'Pendente',
@@ -59,11 +60,11 @@ function AuditItem({ label, value, type }: { label: string; value: boolean | nul
     <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
       <span className="text-sm text-foreground/80">{label}</span>
       {value === true ? (
-        <span className="flex items-center gap-1 text-green-400 text-xs font-medium"><CheckCircle className="w-3.5 h-3.5" /> OK</span>
+        <span className="flex items-center gap-1 text-success text-xs font-medium"><CheckCircle className="w-3.5 h-3.5" /> OK</span>
       ) : value === false ? (
-        <span className="flex items-center gap-1 text-red-400 text-xs font-medium"><XCircle className="w-3.5 h-3.5" /> Problema</span>
+        <span className="flex items-center gap-1 text-destructive text-xs font-medium"><XCircle className="w-3.5 h-3.5" /> Problema</span>
       ) : (
-        <span className="flex items-center gap-1 text-yellow-400 text-xs font-medium"><AlertTriangle className="w-3.5 h-3.5" /> N/A</span>
+        <span className="flex items-center gap-1 text-warning text-xs font-medium"><AlertTriangle className="w-3.5 h-3.5" /> N/A</span>
       )}
     </div>
   )
@@ -256,7 +257,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-secondary rounded animate-pulse" />
-        <div className="h-64 bg-card rounded-xl animate-pulse" />
+        <div className="h-64 bg-card rounded-lg animate-pulse" />
       </div>
     )
   }
@@ -278,27 +279,32 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <button onClick={() => router.push('/leads')} className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1 mb-2">
-            <ArrowLeft className="w-4 h-4" /> Voltar
-          </button>
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">{lead?.name ?? 'Lead'}</h1>
-          <div className="flex items-center gap-3 mt-2 flex-wrap">
-            {getStatusBadge(lead?.status ?? 'pending')}
-            <span className="text-sm text-muted-foreground">{lead?.category ?? ''}</span>
-            <span className="text-sm text-muted-foreground flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" /> {lead?.city ?? ''}/{lead?.state ?? ''}
-            </span>
+      <div>
+        <button
+          onClick={() => router.push('/leads')}
+          className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Leads
+        </button>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-semibold tracking-tight">{lead?.name ?? 'Lead'}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+              {getStatusBadge(lead?.status ?? 'pending')}
+              {lead?.category && <span>{lead.category}</span>}
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" /> {lead?.city ?? ''}/{lead?.state ?? ''}
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <span className={`font-mono text-4xl font-bold ${getScoreColor(lead?.score ?? 0)}`}>
-            {lead?.score ?? 0}
-          </span>
-          <span className="text-xs text-muted-foreground">Score</span>
+          <div className="flex items-baseline gap-2">
+            <span className={cn('num font-mono text-3xl font-semibold', getScoreColor(lead?.score ?? 0))}>
+              {lead?.score ?? 0}
+            </span>
+            <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Score</span>
+          </div>
         </div>
       </div>
 
@@ -308,9 +314,9 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           <button
             onClick={handleAnalyze}
             disabled={analyzing}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <BarChart3 className="w-4 h-4" />}
+            {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <BarChart3 className="h-4 w-4" />}
             Analisar
           </button>
         )}
@@ -318,53 +324,57 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           onClick={handleGenerate}
           disabled={generating || !canPro}
           title={canPro ? undefined : 'Exclusivo do plano Pro'}
-          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
         >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : canPro ? <Zap className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-          {generating ? `Gerando... ${genProgress}%` : 'Gerar Conteúdo IA'}
+          {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : canPro ? <Zap className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+          {generating ? `Gerando… ${genProgress}%` : 'Gerar conteúdo'}
         </button>
         <button
           onClick={handleReport}
           disabled={!canPro}
           title={canPro ? undefined : 'Exclusivo do plano Pro'}
-          className="px-4 py-2 border rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50">
-            {canPro ? <FileText className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-            Relatório PDF
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
+        >
+          {canPro ? <FileText className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+          Relatório PDF
         </button>
         <button
           onClick={() => handleAction('approve')}
           disabled={actionLoading === 'approve'}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-success px-3.5 py-2 text-sm font-medium text-success-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          <CheckCircle className="w-4 h-4" /> Aprovar
+          <CheckCircle className="h-4 w-4" /> Aprovar
         </button>
         <button
           onClick={() => handleAction('reject')}
           disabled={actionLoading === 'reject'}
-          className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[hsl(var(--destructive)/0.4)] px-3.5 py-2 text-sm font-medium text-destructive transition-colors hover:bg-[hsl(var(--destructive)/0.1)] disabled:opacity-50"
         >
-          <XCircle className="w-4 h-4" /> Rejeitar
+          <XCircle className="h-4 w-4" /> Rejeitar
         </button>
         <button
           onClick={() => handleAction('notify')}
           disabled={actionLoading === 'notify'}
-          className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary disabled:opacity-50"
         >
-          <Send className="w-4 h-4" /> Notificar WhatsApp
+          <Send className="h-4 w-4" /> Notificar
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto bg-card rounded-xl border border-border p-1.5">
+      <div className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
-              activeTab === tab.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-            }`}
+            className={cn(
+              'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
+              activeTab === tab.key
+                ? 'bg-secondary text-foreground'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
           >
-            <tab.icon className="w-3.5 h-3.5" />
+            <tab.icon className={cn('h-3.5 w-3.5', activeTab === tab.key && 'text-primary')} />
             {tab.label}
           </button>
         ))}
@@ -374,7 +384,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
       <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
         {activeTab === 'resumo' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-card rounded-xl border border-border p-5 shadow-sm space-y-3">
+            <div className="bg-card rounded-lg border border-border p-5 space-y-3">
               <h3 className="font-semibold text-sm flex items-center gap-2"><Building2 className="w-4 h-4 text-primary" /> Informações</h3>
               <div className="space-y-2 text-sm">
                 {lead?.address && <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="w-3.5 h-3.5 shrink-0" /> {lead.address}</p>}
@@ -383,10 +393,10 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                 {lead?.website && <a href={lead.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline"><Globe className="w-3.5 h-3.5 shrink-0" /> {lead.website}</a>}
                 {lead?.instagram && <p className="flex items-center gap-2 text-muted-foreground"><Camera className="w-3.5 h-3.5 shrink-0" /> {lead.instagram}</p>}
                 {lead?.facebook && <p className="flex items-center gap-2 text-muted-foreground"><Share2 className="w-3.5 h-3.5 shrink-0" /> {lead.facebook}</p>}
-                {lead?.rating != null && <p className="flex items-center gap-2 text-muted-foreground"><Star className="w-3.5 h-3.5 text-yellow-400" /> {lead.rating} ({lead?.reviewCount ?? 0} avaliações)</p>}
+                {lead?.rating != null && <p className="flex items-center gap-2 text-muted-foreground"><Star className="w-3.5 h-3.5 text-warning" /> {lead.rating} ({lead?.reviewCount ?? 0} avaliações)</p>}
               </div>
             </div>
-            <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <div className="bg-card rounded-lg border border-border p-5">
               <h3 className="font-semibold text-sm flex items-center gap-2 mb-3"><TrendingUp className="w-4 h-4 text-primary" /> Score Breakdown</h3>
               {analysis?.scoreBreakdown ? (
                 <div className="space-y-3">
@@ -411,7 +421,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
 
         {activeTab === 'auditoria' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <div className="bg-card rounded-lg border border-border p-5">
               <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Globe className="w-4 h-4 text-primary" /> Website</h3>
               {analysis ? (
                 <>
@@ -434,8 +444,8 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               ) : <p className="text-sm text-muted-foreground">Análise não realizada ainda.</p>}
             </div>
             <div className="space-y-6">
-              <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
-                <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Star className="w-4 h-4 text-yellow-400" /> Google & Redes</h3>
+              <div className="bg-card rounded-lg border border-border p-5">
+                <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Star className="w-4 h-4 text-warning" /> Google & Redes</h3>
                 {analysis ? (
                   <>
                     <AuditItem label="Fotos no Google" value={analysis?.googleHasPhotos} />
@@ -447,19 +457,19 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               </div>
               {analysis && (
                 <>
-                  <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
-                    <h3 className="font-semibold text-sm mb-3 flex items-center gap-2 text-red-400"><XCircle className="w-4 h-4" /> Problemas</h3>
+                  <div className="bg-card rounded-lg border border-border p-5">
+                    <h3 className="font-semibold text-sm mb-3 flex items-center gap-2 text-destructive"><XCircle className="w-4 h-4" /> Problemas</h3>
                     <ul className="space-y-1">
                       {(analysis?.problems as string[] ?? []).map((p: string, i: number) => (
-                        <li key={i} className="text-xs text-red-300 flex items-start gap-1.5"><XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {p}</li>
+                        <li key={i} className="text-xs text-destructive flex items-start gap-1.5"><XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {p}</li>
                       ))}
                     </ul>
                   </div>
-                  <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
-                    <h3 className="font-semibold text-sm mb-3 flex items-center gap-2 text-green-400"><Lightbulb className="w-4 h-4" /> Oportunidades</h3>
+                  <div className="bg-card rounded-lg border border-border p-5">
+                    <h3 className="font-semibold text-sm mb-3 flex items-center gap-2 text-success"><Lightbulb className="w-4 h-4" /> Oportunidades</h3>
                     <ul className="space-y-1">
                       {(analysis?.opportunities as string[] ?? []).map((o: string, i: number) => (
-                        <li key={i} className="text-xs text-green-300 flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {o}</li>
+                        <li key={i} className="text-xs text-success flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {o}</li>
                       ))}
                     </ul>
                   </div>
@@ -473,11 +483,11 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           <div className="space-y-6">
             {content ? (
               <>
-                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+                <div className="bg-card rounded-lg border border-border p-5">
                   <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4 text-primary" /> Recomendação Comercial</h3>
                   <p className="text-sm text-foreground/80 whitespace-pre-wrap">{content?.recommendation ?? 'N/A'}</p>
                 </div>
-                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+                <div className="bg-card rounded-lg border border-border p-5">
                   <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Zap className="w-4 h-4 text-primary" /> Serviços Recomendados</h3>
                   <div className="space-y-3">
                     {(content?.servicesRecommended as any[] ?? []).map((s: any, i: number) => (
@@ -491,13 +501,13 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                     ))}
                   </div>
                 </div>
-                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+                <div className="bg-card rounded-lg border border-border p-5">
                   <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><FileText className="w-4 h-4 text-primary" /> Proposta de Valor</h3>
                   <p className="text-sm text-foreground/80 whitespace-pre-wrap">{content?.proposal ?? 'N/A'}</p>
                 </div>
               </>
             ) : (
-              <div className="bg-card rounded-xl border border-border p-8 text-center">
+              <div className="bg-card rounded-lg border border-border p-8 text-center">
                 <Lightbulb className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Clique em "Gerar Conteúdo IA" para criar a recomendação comercial.</p>
               </div>
@@ -509,7 +519,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
           <div className="space-y-6">
             {content ? (
               <>
-                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+                <div className="bg-card rounded-lg border border-border p-5">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-sm flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Mensagem Curta</h3>
                     <button onClick={() => copyToClipboard(content?.messageShort ?? '')} className="text-xs text-primary flex items-center gap-1 hover:underline">
@@ -522,13 +532,13 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                       href={`https://wa.me/${(lead.whatsapp ?? '').replace(/\D/g, '')}?text=${encodeURIComponent(content?.messageShort ?? '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 mt-3 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:opacity-90"
+                      className="inline-flex items-center gap-2 mt-3 px-4 py-2 bg-success text-success-foreground rounded-lg text-sm font-medium hover:opacity-90"
                     >
                       <ExternalLink className="w-4 h-4" /> Abrir no WhatsApp
                     </a>
                   )}
                 </div>
-                <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+                <div className="bg-card rounded-lg border border-border p-5">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-sm flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Mensagem Completa (Follow-up)</h3>
                     <button onClick={() => copyToClipboard(content?.messageFull ?? '')} className="text-xs text-primary flex items-center gap-1 hover:underline">
@@ -539,7 +549,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                 </div>
               </>
             ) : (
-              <div className="bg-card rounded-xl border border-border p-8 text-center">
+              <div className="bg-card rounded-lg border border-border p-8 text-center">
                 <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Clique em "Gerar Conteúdo IA" para criar as mensagens.</p>
               </div>
@@ -581,21 +591,21 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
                   {fullscreenProto && (
                     <button
                       onClick={() => setFullscreenProto(false)}
-                      className="absolute top-6 right-6 z-50 px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-medium hover:opacity-90"
+                      className="absolute top-6 right-6 z-50 px-3 py-1.5 bg-destructive text-destructive-foreground rounded-lg text-xs font-medium hover:opacity-90"
                     >
                       Fechar
                     </button>
                   )}
                   <iframe
                     srcDoc={content.prototypeHtml}
-                    className={`w-full border border-border rounded-xl bg-white ${fullscreenProto ? 'h-full' : 'h-[600px]'}`}
+                    className={`w-full border border-border rounded-lg bg-white ${fullscreenProto ? 'h-full' : 'h-[600px]'}`}
                     sandbox="allow-scripts"
                     title="Protótipo do site"
                   />
                 </div>
               </>
             ) : (
-              <div className="bg-card rounded-xl border border-border p-8 text-center">
+              <div className="bg-card rounded-lg border border-border p-8 text-center">
                 <Eye className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Clique em "Gerar Conteúdo IA" para criar o protótipo do site.</p>
               </div>
@@ -606,7 +616,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
         {activeTab === 'status' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-6">
-              <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+              <div className="bg-card rounded-lg border border-border p-5">
                 <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Timeline</h3>
                 <div className="space-y-3">
                   {events.length === 0 ? (
@@ -628,15 +638,15 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               </div>
 
               {lead?.status === 'approved' && (
-                <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-5">
-                  <h3 className="font-semibold text-sm text-green-400 mb-2">Próximos Passos</h3>
+                <div className="rounded-lg border border-[hsl(var(--success)/0.3)] bg-[hsl(var(--success)/0.1)] p-5">
+                  <h3 className="font-semibold text-sm text-success mb-2">Próximos Passos</h3>
                   <p className="text-sm text-foreground/80 mb-3">Lead aprovado! Inicie o contato comercial.</p>
                   {lead?.whatsapp && (
                     <a
                       href={`https://wa.me/${(lead.whatsapp ?? '').replace(/\D/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:opacity-90"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-success text-success-foreground rounded-lg text-sm font-medium hover:opacity-90"
                     >
                       <ExternalLink className="w-4 h-4" /> Contatar via WhatsApp
                     </a>
@@ -645,7 +655,7 @@ export function LeadDetailClient({ leadId }: LeadDetailProps) {
               )}
             </div>
 
-            <div className="bg-card rounded-xl border border-border p-5 shadow-sm">
+            <div className="bg-card rounded-lg border border-border p-5">
               <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Notas Internas</h3>
               <div className="space-y-2 mb-4 max-h-48 overflow-y-auto">
                 {notes.length === 0 ? (

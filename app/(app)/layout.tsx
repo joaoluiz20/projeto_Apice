@@ -5,17 +5,18 @@ import { PageTransition } from '@/components/page-transition'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth()
-  if (!session?.user) {
-    redirect('/login')
+  const user = session?.user as { role?: string } | undefined
+  if (!user) {
+    return redirect('/login')
   }
   return (
     <div className="min-h-screen bg-background">
-      <AppSidebar isAdmin={(session.user as any)?.role === 'admin'} />
-      <main className="md:ml-60 min-h-screen">
-        <div className="p-4 md:p-8 max-w-[1200px] mx-auto">
+      <AppSidebar isAdmin={user.role === 'admin'} />
+      <div className="md:pl-[232px]">
+        <main className="mx-auto w-full max-w-[1180px] px-4 pb-16 pt-20 sm:px-6 md:px-10 md:pt-10">
           <PageTransition>{children}</PageTransition>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

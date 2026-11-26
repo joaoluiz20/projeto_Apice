@@ -36,8 +36,8 @@ export const PLANS: Plan[] = [
       'Dashboard e gestão de leads',
       'Notificação por WhatsApp',
     ],
-    accent: 'bg-zinc-800',
-    accentText: 'text-white',
+    accent: 'bg-secondary',
+    accentText: 'text-foreground',
   },
   {
     id: 'basic',
@@ -56,8 +56,8 @@ export const PLANS: Plan[] = [
       'Notificação por WhatsApp',
       'Histórico completo de leads',
     ],
-    accent: 'bg-amber-500',
-    accentText: 'text-zinc-900',
+    accent: 'bg-[hsl(var(--warning))]',
+    accentText: 'text-[hsl(var(--warning-foreground))]',
   },
   {
     id: 'pro',
@@ -76,8 +76,8 @@ export const PLANS: Plan[] = [
       'Criação de site (protótipo) por lead',
       'Tudo dos planos anteriores',
     ],
-    accent: 'bg-orange-500',
-    accentText: 'text-white',
+    accent: 'bg-primary',
+    accentText: 'text-primary-foreground',
   },
 ]
 

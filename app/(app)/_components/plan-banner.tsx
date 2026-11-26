@@ -2,11 +2,19 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { ArrowUpRight, Sparkles } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 type PlanInfo = {
-  plan: { id: string; name: string; priceLabel: string; leadsPerMonth: number; analysesPerMonth: number; canPdf: boolean; canSite: boolean }
+  plan: {
+    id: string
+    name: string
+    priceLabel: string
+    leadsPerMonth: number
+    analysesPerMonth: number
+    canPdf: boolean
+    canSite: boolean
+  }
   leadsUsed: number
   analysesUsed: number
   leadsLeft: number
@@ -20,14 +28,14 @@ function UsageBar({ label, used, total }: { label: string; used: number; total: 
   return (
     <div className="min-w-0 flex-1">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
-        <span className={`num font-mono text-xs ${full ? 'text-destructive' : 'text-muted-foreground'}`}>
+        <span className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{label}</span>
+        <span className={cn('num font-mono text-[11px]', full ? 'text-destructive' : 'text-muted-foreground')}>
           {used}/{total}
         </span>
       </div>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+      <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-secondary">
         <div
-          className={`h-full rounded-full transition-all duration-normal ${full ? 'bg-destructive' : 'bg-primary'}`}
+          className={cn('h-full rounded-full transition-all duration-normal', full ? 'bg-destructive' : 'bg-primary')}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -51,49 +59,41 @@ export function PlanBanner() {
   const exhausted = info.leadsLeft <= 0 || info.analysesLeft <= 0
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+    <section
       aria-label="Seu plano"
-      className="rounded-lg border border-border bg-card p-5"
+      className="rounded-lg border border-border bg-card px-5 py-4"
     >
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-secondary">
-            <Sparkles className="h-4 w-4 text-primary" />
-          </span>
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Plano atual</p>
-            <p className="font-display text-lg font-semibold tracking-tight">
-              {info.plan.name}
-              <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{info.plan.priceLabel}/mês</span>
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {info.isAdmin
-                ? 'Administrador: sem limites de plano.'
-                : exhausted
-                  ? 'Limite do mês atingido. Faça upgrade para continuar prospectando.'
-                  : isPro
-                    ? 'Relatório em PDF e criação de site liberados.'
-                    : 'Relatório em PDF e criação de site estão no plano Pro.'}
-            </p>
-          </div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Plano atual</p>
+          <p className="mt-1 flex items-baseline gap-2">
+            <span className="font-display text-base font-semibold tracking-tight">{info.plan.name}</span>
+            <span className="num font-mono text-[11px] text-muted-foreground">{info.plan.priceLabel}/mês</span>
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {info.isAdmin
+              ? 'Administrador — sem limites de plano.'
+              : exhausted
+                ? 'Limite do mês atingido. Faça upgrade para continuar.'
+                : isPro
+                  ? 'PDF e criação de site liberados.'
+                  : 'PDF e criação de site estão no plano Pro.'}
+          </p>
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 md:min-w-[360px]">
-          <UsageBar label="Leads no mês" used={info.leadsUsed} total={info.plan.leadsPerMonth} />
-          <UsageBar label="Análises no mês" used={info.analysesUsed} total={info.plan.analysesPerMonth} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 lg:w-[340px]">
+          <UsageBar label="Leads" used={info.leadsUsed} total={info.plan.leadsPerMonth} />
+          <UsageBar label="Análises" used={info.analysesUsed} total={info.plan.analysesPerMonth} />
         </div>
 
         <Link
           href="/plans"
-          className="inline-flex shrink-0 items-center gap-2 self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 md:self-auto"
+          className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-border px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary lg:self-auto"
         >
           {isPro ? 'Ver planos' : 'Fazer upgrade'}
-          <ArrowUpRight className="h-4 w-4" />
+          <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </div>
-    </motion.section>
+    </section>
   )
 }

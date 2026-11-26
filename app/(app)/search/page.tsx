@@ -3,13 +3,13 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import {
-  Search, MapPin, Building2, Tag, Hash, Loader2, CheckCircle2,
-  AlertCircle, Zap,
-} from 'lucide-react'
+import { Loader2, CheckCircle2, Zap, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { BRAZILIAN_STATES } from '@/lib/demo-leads'
 import { UpgradeDialog } from '../_components/upgrade-dialog'
+import { Field, Input, Select } from '@/components/ui/field'
+import { Panel, PanelHeader } from '@/components/ui/panel'
+import { cn } from '@/lib/utils'
 
 const SEGMENTS = [
   'Dentistas','Clínicas','Restaurantes','Imobiliárias','Academias',
@@ -33,6 +33,8 @@ export default function SearchPage() {
   const [upgradeOpen, setUpgradeOpen] = useState(false)
   const [upgradeMessage, setUpgradeMessage] = useState('')
   const logRef = useRef<HTMLDivElement>(null)
+
+  const locked = searching && !done
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -100,193 +102,178 @@ export default function SearchPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-3">
-          <Search className="w-7 h-7 text-primary" />
-          Nova Busca
-        </h1>
-        <p className="text-muted-foreground mt-1">Encontre empresas e gere leads qualificados automaticamente</p>
-      </div>
+    <div className="space-y-5">
+      <header>
+        <h1 className="font-display text-2xl font-semibold tracking-tight md:text-[28px]">Nova busca</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Defina cidade e segmento. A coleta roda em segundo plano e você acompanha o progresso ao lado.
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Search Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card rounded-xl border border-border p-6 shadow-sm"
-        >
-          <form onSubmit={handleSearch} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-medium mb-1.5 block flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-primary" /> Cidade *
-                </label>
-                <input
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+        {/* Formulário */}
+        <Panel className="lg:col-span-3">
+          <PanelHeader title="Parâmetros da busca" description="Campos com * são obrigatórios." />
+          <form onSubmit={handleSearch} className="space-y-4 px-5 py-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_140px]">
+              <Field label="Cidade *" htmlFor="city">
+                <Input
+                  id="city"
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   placeholder="Ex: São Paulo"
                   required
-                  disabled={searching && !done}
+                  disabled={locked}
                 />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1.5 block">Estado *</label>
-                <select
+              </Field>
+              <Field label="Estado *" htmlFor="state">
+                <Select
+                  id="state"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   required
-                  disabled={searching && !done}
+                  disabled={locked}
                 >
-                  <option value="">Selecione</option>
+                  <option value="">UF</option>
                   {BRAZILIAN_STATES.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </Field>
             </div>
 
-            <div>
-              <label className="text-sm font-medium mb-1.5 block flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-primary" /> Bairro (opcional)
-              </label>
-              <input
+            <Field label="Bairro (opcional)" htmlFor="neighborhood">
+              <Input
+                id="neighborhood"
                 type="text"
                 value={neighborhood}
                 onChange={(e) => setNeighborhood(e.target.value)}
-                className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 placeholder="Ex: Centro"
-                disabled={searching && !done}
+                disabled={locked}
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="text-sm font-medium mb-1.5 block flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-primary" /> Segmento *
-              </label>
-              <select
+            <Field label="Segmento *" htmlFor="segment">
+              <Select
+                id="segment"
                 value={segment}
                 onChange={(e) => setSegment(e.target.value)}
-                className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 required
-                disabled={searching && !done}
+                disabled={locked}
               >
-                <option value="">Selecione</option>
+                <option value="">Selecione o segmento</option>
                 {SEGMENTS.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-                <option value="custom">Personalizado...</option>
-              </select>
+                <option value="custom">Personalizado…</option>
+              </Select>
               {segment === 'custom' && (
-                <input
+                <Input
                   type="text"
                   value={customSegment}
                   onChange={(e) => setCustomSegment(e.target.value)}
-                  className="w-full mt-2 px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2"
                   placeholder="Digite o segmento"
                   required
                 />
               )}
-            </div>
+            </Field>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-medium mb-1.5 block flex items-center gap-1.5">
-                  <Hash className="w-3.5 h-3.5 text-primary" /> Palavra-chave
-                </label>
-                <input
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Palavra-chave" htmlFor="keyword" hint="Opcional. Refina o resultado.">
+                <Input
+                  id="keyword"
                   type="text"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Opcional"
-                  disabled={searching && !done}
+                  placeholder="Ex: delivery"
+                  disabled={locked}
                 />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1.5 block">Quantidade</label>
-                <select
+              </Field>
+              <Field label="Quantidade" htmlFor="limit" hint="Máximo de 20 por busca.">
+                <Select
+                  id="limit"
                   value={limit}
                   onChange={(e) => setLimit(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 bg-secondary rounded-lg border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                  disabled={searching && !done}
+                  disabled={locked}
                 >
                   {[5, 10, 15, 20].map((n) => (
                     <option key={n} value={n}>{n} leads</option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </Field>
             </div>
 
-            <button
-              type="submit"
-              disabled={searching && !done}
-              className="w-full py-3 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {searching && !done ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> Prospectando...</>
-              ) : (
-                <><Zap className="w-4 h-4" /> Iniciar Prospecção</>
-              )}
-            </button>
-
-            {done && (
+            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
               <button
-                type="button"
-                onClick={() => router.push('/leads')}
-                className="w-full py-3 bg-green-600 text-white rounded-lg font-medium text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                type="submit"
+                disabled={locked}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                <CheckCircle2 className="w-4 h-4" /> Ver Leads Coletados
+                {locked ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Prospectando…
+                  </>
+                ) : (
+                  <>
+                    <Zap className="h-4 w-4" /> Iniciar prospecção
+                  </>
+                )}
               </button>
-            )}
-          </form>
-        </motion.div>
-
-        {/* Progress Panel */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-card rounded-xl border border-border p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold mb-4 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-primary" />
-            Progresso da Busca
-          </h2>
-
-          {/* Progress bar */}
-          <div className="mb-4">
-            <div className="flex justify-between text-xs text-muted-foreground mb-1">
-              <span>Progresso</span>
-              <span>{progress}%</span>
+              {done && (
+                <button
+                  type="button"
+                  onClick={() => router.push('/leads')}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  <CheckCircle2 className="h-4 w-4" /> Ver leads
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
-            <div className="h-2 bg-secondary rounded-full overflow-hidden">
+          </form>
+        </Panel>
+
+        {/* Progresso */}
+        <Panel className="lg:col-span-2 lg:self-start">
+          <PanelHeader
+            title="Progresso"
+            actions={
+              <span
+                className={cn(
+                  'num font-mono text-xs',
+                  done ? 'text-success' : searching ? 'text-primary' : 'text-muted-foreground',
+                )}
+              >
+                {progress}%
+              </span>
+            }
+          />
+          <div className="px-5 pt-4">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
               <motion.div
-                className="h-full bg-primary rounded-full"
+                className={cn('h-full rounded-full', done ? 'bg-success' : 'bg-primary')}
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.3 }}
               />
             </div>
           </div>
-
-          {/* Log messages */}
           <div
             ref={logRef}
-            className="h-72 overflow-y-auto bg-background/50 rounded-lg p-3 space-y-1 font-mono text-xs"
+            className="mx-5 my-4 h-72 overflow-y-auto rounded-md border border-border bg-background/60 p-3 font-mono text-[11px] leading-relaxed"
+            aria-live="polite"
           >
             {messages.length === 0 ? (
-              <p className="text-muted-foreground">Aguardando início da busca...</p>
+              <p className="text-muted-foreground">Aguardando início da busca…</p>
             ) : (
               messages.map((msg, i) => (
-                <p key={i} className="text-foreground/80">{msg}</p>
+                <p key={i} className="text-foreground/75">{msg}</p>
               ))
             )}
           </div>
-        </motion.div>
+        </Panel>
       </div>
 
       <UpgradeDialog

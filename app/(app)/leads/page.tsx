@@ -4,50 +4,18 @@ import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
-  Users, Search, Filter, Download, ArrowUpDown,
-  ChevronRight, Loader2, Trash2, X, Phone, Globe, CircleOff, Camera,
+  Search, Filter, Download, ArrowUpDown, ArrowUp, ArrowDown,
+  ChevronRight, Trash2, X, Globe, CircleOff, Camera, Plus,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-
-function getScoreColor(score: number) {
-  if (score >= 70) return 'text-green-400'
-  if (score >= 40) return 'text-yellow-400'
-  return 'text-red-400'
-}
-
-function getScoreBg(score: number) {
-  if (score >= 70) return 'bg-green-500'
-  if (score >= 40) return 'bg-yellow-500'
-  return 'bg-red-500'
-}
-
-function getStatusBadge(status: string) {
-  const styles: Record<string, string> = {
-    pending: 'bg-yellow-500/15 text-yellow-400',
-    analyzing: 'bg-blue-500/15 text-blue-400',
-    analyzed: 'bg-blue-500/15 text-blue-400',
-    notified: 'bg-purple-500/15 text-purple-400',
-    approved: 'bg-green-500/15 text-green-400',
-    rejected: 'bg-red-500/15 text-red-400',
-  }
-  const labels: Record<string, string> = {
-    pending: 'Pendente',
-    analyzing: 'Analisando',
-    analyzed: 'Analisado',
-    notified: 'Notificado',
-    approved: 'Aprovado',
-    rejected: 'Rejeitado',
-  }
-  return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] ?? 'bg-muted text-muted-foreground'}`}>
-      {labels[status] ?? status}
-    </span>
-  )
-}
+import { Input, Select } from '@/components/ui/field'
+import { Panel } from '@/components/ui/panel'
+import { scoreBarClass, scoreTextClass, statusMeta } from '@/lib/status'
+import { cn } from '@/lib/utils'
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<any[]>([])
@@ -77,9 +45,11 @@ export default function LeadsPage() {
     }
   }
 
-  // Nichos = segmentos pesquisados, lidos dos próprios leads
   const niches = useMemo(
-    () => Array.from(new Set(leads.map((l: any) => l?.category).filter(Boolean) as string[])).sort((a, b) => a.localeCompare(b, 'pt-BR')),
+    () =>
+      Array.from(new Set(leads.map((l: any) => l?.category).filter(Boolean) as string[])).sort((a, b) =>
+        a.localeCompare(b, 'pt-BR'),
+      ),
     [leads],
   )
 
@@ -94,17 +64,16 @@ export default function LeadsPage() {
   const filteredLeads = useMemo(() => {
     let result = [...(leads ?? [])]
     if (searchQuery) {
-      result = result.filter((l: any) =>
-        (l?.name ?? '').toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      result = result.filter((l: any) => (l?.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()))
     }
     if (nicheFilter !== 'all') result = result.filter((l: any) => l?.category === nicheFilter)
     if (statusFilter !== 'all') result = result.filter((l: any) => (l?.status ?? 'pending') === statusFilter)
-    result.sort((a: any, b: any) => sortDir === 'desc' ? (b?.score ?? 0) - (a?.score ?? 0) : (a?.score ?? 0) - (b?.score ?? 0))
+    result.sort((a: any, b: any) =>
+      sortDir === 'desc' ? (b?.score ?? 0) - (a?.score ?? 0) : (a?.score ?? 0) - (b?.score ?? 0),
+    )
     return result
   }, [leads, searchQuery, nicheFilter, statusFilter, sortDir])
 
-  // Limpa os leads que estão visíveis com os filtros atuais (sem filtro = todos)
   const clearLeads = async () => {
     const ids = filteredLeads.map((l: any) => l?.id).filter((id: unknown) => typeof id === 'number')
     if (ids.length === 0) return
@@ -149,84 +118,98 @@ export default function LeadsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-3">
-            <Users className="w-7 h-7 text-primary" />
-            Leads
-          </h1>
-          <p className="text-muted-foreground mt-1">{filteredLeads.length} leads encontrados</p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight md:text-[28px]">Leads</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            <span className="num font-mono">{filteredLeads.length}</span>
+            {hasFilters ? ` de ${leads.length}` : ''} leads na sua carteira
+          </p>
         </div>
-        <button
-          onClick={exportCSV}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors"
-        >
-          <Download className="w-4 h-4" />
-          Exportar CSV
-        </button>
-      </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportCSV}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-muted-foreground/40 hover:text-foreground"
+          >
+            <Download className="h-4 w-4" />
+            Exportar
+          </button>
+          <Link
+            href="/search"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            Nova busca
+          </Link>
+        </div>
+      </header>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      {/* Filtros */}
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-card rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="Buscar por nome..."
+            className="pl-9"
+            placeholder="Buscar por nome"
+            aria-label="Buscar leads por nome"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
-          <select
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
             value={nicheFilter}
             onChange={(e) => setNicheFilter(e.target.value)}
-            className="px-3 py-2.5 bg-card rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            aria-label="Filtrar por nicho"
+            className="w-auto min-w-[150px]"
           >
             <option value="all">Todos os nichos</option>
             {niches.map((niche) => (
               <option key={niche} value={niche}>{niche}</option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2.5 bg-card rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            aria-label="Filtrar por status"
+            className="w-auto min-w-[150px]"
           >
             <option value="all">Todos os status</option>
             <option value="pending">Pendentes</option>
             <option value="analyzed">Analisados</option>
             <option value="approved">Aprovados</option>
             <option value="rejected">Rejeitados</option>
-          </select>
+          </Select>
           <button
-            onClick={() => setSortDir((d) => d === 'desc' ? 'asc' : 'desc')}
-            className="px-3 py-2.5 bg-card rounded-lg border border-border text-sm hover:bg-secondary transition-colors flex items-center gap-1.5"
+            onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
+            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:border-muted-foreground/40 hover:text-foreground"
+            aria-label={`Ordenar por score ${sortDir === 'desc' ? 'decrescente' : 'crescente'}`}
           >
-            <ArrowUpDown className="w-4 h-4" />
-            Score {sortDir === 'desc' ? '↓' : '↑'}
+            <ArrowUpDown className="h-4 w-4" />
+            Score
+            {sortDir === 'desc' ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 -mt-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={clearFilters}
           disabled={!hasFilters}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
         >
-          <X className="w-4 h-4" />
+          <X className="h-3.5 w-3.5" />
           Limpar filtros
         </button>
         <button
           onClick={() => setClearOpen(true)}
           disabled={filteredLeads.length === 0 || clearing}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-red-500/15 text-red-400 rounded-lg text-sm font-medium hover:bg-red-500/25 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-[hsl(var(--destructive)/0.1)] disabled:pointer-events-none disabled:opacity-40"
         >
-          <Trash2 className="w-4 h-4" />
-          {hasFilters ? `Limpar ${filteredLeads.length} lead(s) filtrado(s)` : 'Limpar todos os leads'}
+          <Trash2 className="h-3.5 w-3.5" />
+          {hasFilters ? `Remover ${filteredLeads.length} filtrado(s)` : 'Remover todos'}
         </button>
       </div>
 
@@ -249,7 +232,7 @@ export default function LeadsPage() {
                 clearLeads()
               }}
               disabled={clearing}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {clearing ? 'Removendo...' : 'Remover'}
             </AlertDialogAction>
@@ -257,81 +240,128 @@ export default function LeadsPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Leads Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-36 rounded-xl border border-border shimmer" />
+        <Panel className="divide-y divide-border">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-4 px-5 py-4">
+              <div className="h-3 w-1/3 shimmer rounded" />
+              <div className="ml-auto h-3 w-16 shimmer rounded" />
+            </div>
           ))}
-        </div>
+        </Panel>
       ) : filteredLeads.length === 0 ? (
-        <div className="text-center py-16 bg-card rounded-xl">
-          <Filter className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-          <p className="text-muted-foreground">Nenhum lead encontrado</p>
-          <Link href="/search" className="text-primary text-sm hover:underline mt-2 inline-block">
-            Iniciar uma busca
+        <Panel className="px-6 py-16 text-center">
+          <Filter className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
+          <p className="text-sm font-medium">
+            {hasFilters ? 'Nenhum lead com esses filtros' : 'Sua carteira está vazia'}
+          </p>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
+            {hasFilters
+              ? 'Ajuste os filtros ou limpe a seleção para ver todos os leads.'
+              : 'Faça uma busca por cidade e segmento para começar a prospectar.'}
+          </p>
+          <Link
+            href={hasFilters ? '/leads' : '/search'}
+            onClick={hasFilters ? clearFilters : undefined}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            {hasFilters ? 'Limpar filtros' : 'Iniciar busca'}
           </Link>
-        </div>
+        </Panel>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredLeads.map((lead: any, i: number) => (
-            <motion.div
-              key={lead?.id ?? i}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -2 }}
-              transition={{ delay: Math.min(i, 12) * 0.03, duration: 0.3, ease: 'easeOut' }}
-            >
-              <Link
-                href={`/leads/${lead?.id}`}
-                className="block bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-sm truncate group-hover:text-primary transition-colors">
-                      {lead?.name ?? 'Lead'}
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {lead?.category ?? ''} • {lead?.city ?? ''}/{lead?.state ?? ''}
-                    </p>
-                    {lead?.phone && (
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-                        <Phone className="w-3 h-3 shrink-0" />
-                        {lead.phone}
+        <Panel className="overflow-hidden">
+          {/* Cabeçalho da tabela (desktop) */}
+          <div className="hidden grid-cols-[1fr_120px_130px_120px_32px] items-center gap-4 border-b border-border px-5 py-2.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground md:grid">
+            <span>Empresa</span>
+            <span>Score</span>
+            <span>Status</span>
+            <span>Presença</span>
+            <span />
+          </div>
+
+          <ul className="divide-y divide-border">
+            {filteredLeads.map((lead: any, i: number) => {
+              const meta = statusMeta(lead?.status)
+              const score = lead?.score ?? 0
+              return (
+                <motion.li
+                  key={lead?.id ?? i}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: Math.min(i, 12) * 0.02, duration: 0.25 }}
+                >
+                  <Link
+                    href={`/leads/${lead?.id}`}
+                    className="group grid grid-cols-[1fr_auto] items-center gap-4 px-5 py-3.5 transition-colors hover:bg-secondary/40 md:grid-cols-[1fr_120px_130px_120px_32px]"
+                  >
+                    {/* Empresa */}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium transition-colors group-hover:text-primary">
+                        {lead?.name ?? 'Lead'}
                       </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col items-end gap-2 shrink-0">
-                    <span className={`font-mono text-lg font-bold ${getScoreColor(lead?.score ?? 0)}`}>
-                      {lead?.score ?? 0}
-                    </span>
-                    {getStatusBadge(lead?.status ?? 'pending')}
-                  </div>
-                </div>
-                {/* Score bar */}
-                <div className="mt-3 h-1.5 bg-secondary rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${getScoreBg(lead?.score ?? 0)}`}
-                    style={{ width: `${Math.min(lead?.score ?? 0, 100)}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between mt-2">
-                  <span className="flex items-center gap-3 text-xs text-muted-foreground">
-                    {lead?.website ? (
-                      <span className="flex items-center gap-1"><Globe className="w-3 h-3" />Site</span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-red-400/90"><CircleOff className="w-3 h-3" />Sem site</span>
-                    )}
-                    {lead?.instagram && (
-                      <span className="flex items-center gap-1"><Camera className="w-3 h-3" />Instagram</span>
-                    )}
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {[lead?.category, [lead?.city, lead?.state].filter(Boolean).join('/')]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      <div className="mt-2 flex items-center gap-3 md:hidden">
+                        <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-medium', meta.badge)}>
+                          {meta.label}
+                        </span>
+                        <span className={cn('num font-mono text-xs font-semibold', scoreTextClass(score))}>
+                          {score}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Score */}
+                    <div className="hidden items-center gap-2 md:flex">
+                      <span className={cn('num w-6 font-mono text-sm font-semibold', scoreTextClass(score))}>
+                        {score}
+                      </span>
+                      <div className="h-1 w-14 overflow-hidden rounded-full bg-secondary">
+                        <div
+                          className={cn('h-full rounded-full', scoreBarClass(score))}
+                          style={{ width: `${Math.min(score, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Status */}
+                    <div className="hidden md:block">
+                      <span className={cn('inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium', meta.badge)}>
+                        <span className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} />
+                        {meta.label}
+                      </span>
+                    </div>
+
+                    {/* Presença digital */}
+                    <div className="hidden items-center gap-2.5 text-xs text-muted-foreground md:flex">
+                      {lead?.website ? (
+                        <span className="inline-flex items-center gap-1" title="Possui site">
+                          <Globe className="h-3.5 w-3.5" />
+                          Site
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-destructive/90" title="Sem site">
+                          <CircleOff className="h-3.5 w-3.5" />
+                          Sem site
+                        </span>
+                      )}
+                      {lead?.instagram && (
+                        <span className="inline-flex items-center gap-1" title="Possui Instagram">
+                          <Camera className="h-3.5 w-3.5" />
+                        </span>
+                      )}
+                    </div>
+
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+                  </Link>
+                </motion.li>
+              )
+            })}
+          </ul>
+        </Panel>
       )}
     </div>
   )

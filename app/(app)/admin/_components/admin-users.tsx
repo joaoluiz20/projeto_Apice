@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { Select } from '@/components/ui/field'
+import { Panel } from '@/components/ui/panel'
 
 type AdminUser = {
   id: string
@@ -72,74 +74,78 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
   const admins = users.filter((u) => u.role === 'admin').length
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <header>
-        <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Administração</p>
-        <h1 className="font-display mt-2 text-3xl font-bold tracking-tight">Usuários</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {users.length} conta(s) · {admins} administrador(es). Administradores veem todos os leads; usuários comuns veem só os próprios.
+        <h1 className="font-display text-2xl font-semibold tracking-tight md:text-[28px]">Usuários</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <span className="num font-mono">{users.length}</span> conta(s) ·{' '}
+          <span className="num font-mono">{admins}</span> administrador(es). Administradores veem todos os leads;
+          usuários comuns veem apenas os próprios.
         </p>
       </header>
 
-      <section className="border-y border-border">
+      <Panel className="overflow-hidden">
         {loading ? (
-          <div className="py-10 space-y-3">
+          <div className="space-y-3 p-5">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-12 shimmer rounded-md" />
+              <div key={i} className="h-10 shimmer rounded-md" />
             ))}
           </div>
         ) : users.length === 0 ? (
-          <p className="py-12 text-sm text-muted-foreground">Nenhum usuário encontrado.</p>
+          <p className="px-5 py-12 text-sm text-muted-foreground">Nenhum usuário encontrado.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                  <th className="py-3 pr-4 font-medium">Nome</th>
-                  <th className="py-3 pr-4 font-medium">Email</th>
-                  <th className="py-3 pr-4 font-medium num">Leads</th>
-                  <th className="py-3 pr-4 font-medium">Cadastro</th>
-                  <th className="py-3 font-medium">Papel</th>
-                  <th className="py-3 pl-4 font-medium">Plano</th>
+                <tr className="border-b border-border text-left text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <th className="px-5 py-2.5 font-medium">Usuário</th>
+                  <th className="px-4 py-2.5 font-medium num">Leads</th>
+                  <th className="px-4 py-2.5 font-medium">Cadastro</th>
+                  <th className="px-4 py-2.5 font-medium">Papel</th>
+                  <th className="px-5 py-2.5 font-medium">Plano</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border">
                 {users.map((u) => {
                   const isSelf = u.id === currentUserId
                   return (
-                    <tr key={u.id} className="border-b border-border/70 last:border-0">
-                      <td className="py-4 pr-4 font-medium">
-                        {u.name || '—'}
-                        {isSelf && <span className="ml-2 text-[11px] text-muted-foreground">(você)</span>}
+                    <tr key={u.id} className="transition-colors hover:bg-secondary/30">
+                      <td className="px-5 py-3">
+                        <p className="font-medium">
+                          {u.name || '—'}
+                          {isSelf && (
+                            <span className="ml-2 text-[11px] font-normal text-muted-foreground">(você)</span>
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{u.email}</p>
                       </td>
-                      <td className="py-4 pr-4 text-muted-foreground">{u.email}</td>
-                      <td className="py-4 pr-4 num">{u._count?.leads ?? 0}</td>
-                      <td className="py-4 pr-4 text-muted-foreground num">
+                      <td className="num px-4 py-3 font-mono text-xs">{u._count?.leads ?? 0}</td>
+                      <td className="num px-4 py-3 font-mono text-xs text-muted-foreground">
                         {new Date(u.createdAt).toLocaleDateString('pt-BR')}
                       </td>
-                      <td className="py-4">
-                        <select
+                      <td className="px-4 py-3">
+                        <Select
                           value={u.role}
                           disabled={isSelf || savingId === u.id}
                           title={isSelf ? 'Você não pode remover o seu próprio acesso de administrador' : undefined}
                           onChange={(e) => changeRole(u, e.target.value)}
-                          className="rounded-md border border-border bg-secondary px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                          className="h-8 w-auto min-w-[130px] text-xs"
                         >
                           <option value="admin">Administrador</option>
                           <option value="user">Usuário</option>
-                        </select>
+                        </Select>
                       </td>
-                      <td className="py-4 pl-4">
-                        <select
+                      <td className="px-5 py-3">
+                        <Select
                           value={u.plan ?? 'free'}
                           disabled={savingId === u.id}
                           onChange={(e) => changePlan(u, e.target.value)}
-                          className="rounded-md border border-border bg-secondary px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                          className="h-8 w-auto min-w-[100px] text-xs"
                         >
                           <option value="free">Free</option>
                           <option value="basic">Básico</option>
                           <option value="pro">Pro</option>
-                        </select>
+                        </Select>
                       </td>
                     </tr>
                   )
@@ -148,7 +154,7 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
             </table>
           </div>
         )}
-      </section>
+      </Panel>
     </div>
   )
 }

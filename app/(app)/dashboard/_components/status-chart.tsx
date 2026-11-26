@@ -34,10 +34,16 @@ export default function StatusChart({ data }: StatusChartProps) {
           ))}
         </Pie>
         <Tooltip
-          contentStyle={{ backgroundColor: 'hsl(217 33% 17%)', border: '1px solid hsl(217 33% 25%)', borderRadius: '8px', fontSize: 11 }}
-          itemStyle={{ color: 'hsl(210 40% 98%)' }}
+          contentStyle={{
+            backgroundColor: 'hsl(var(--popover))',
+            border: '1px solid hsl(var(--border))',
+            borderRadius: '8px',
+            fontSize: 11,
+            color: 'hsl(var(--popover-foreground))',
+          }}
+          itemStyle={{ color: 'hsl(var(--popover-foreground))' }}
         />
-        <Legend verticalAlign="top" wrapperStyle={{ fontSize: 11 }} />
+        <Legend verticalAlign="top" wrapperStyle={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }} />
       </PieChart>
     </ResponsiveContainer>
   )
